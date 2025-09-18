@@ -1,0 +1,14 @@
+<nav th:fragment="tabs(current)" class="flex flex-wrap gap-2" xmlns:th="http://www.thymeleaf.org">
+  <a class="btn-secondary btn-sm" th:href="@{/settings}"
+     th:classappend="${current == 'company'} ? 'border-brand-600 text-brand-700 dark:text-brand-300'">
+    Company</a>
+  <a class="btn-secondary btn-sm" th:href="@{/settings/reference-data}"
+     th:classappend="${current == 'reference'} ? 'border-brand-600 text-brand-700 dark:text-brand-300'">
+    Categories &amp; brands</a>
+  <a class="btn-secondary btn-sm" th:href="@{/settings/password}"
+     th:classappend="${current == 'password'} ? 'border-brand-600 text-brand-700 dark:text-brand-300'">
+    Your password</a>
+  <a class="btn-secondary btn-sm" th:href="@{/settings/activity}"
+     th:classappend="${current == 'activity'} ? 'border-brand-600 text-brand-700 dark:text-brand-300'">
+    Activity log</a>
+</nav>

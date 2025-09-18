@@ -1,0 +1,204 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${vehicle.registrationNumber} + ' · Fleet Management'">Vehicle</title></head>
+<body>
+<section>
+
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <a class="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline
+                dark:text-brand-400" th:href="@{/vehicles}">
+        <span th:replace="~{fragments/icons :: icon('chevron-left','h-4 w-4')}"></span> Vehicles
+      </a>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+          th:text="${vehicle.registrationNumber}">WP NA-1234</h1>
+      <p class="mt-1 text-sm muted" th:text="${vehicle.make} + ' ' + ${vehicle.model}
+         + (${vehicle.yearManufactured != null} ? ' · ' + ${vehicle.yearManufactured} : '')">Tata LP</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a class="btn-secondary" th:href="@{/maintenance/new(vehicleId=${vehicle.id})}">
+        <span th:replace="~{fragments/icons :: icon('cog','h-4 w-4')}"></span> Log a cost
+      </a>
+      <a class="btn-secondary" th:href="@{/vehicle-logs/new(vehicleId=${vehicle.id})}">
+        <span th:replace="~{fragments/icons :: icon('clipboard','h-4 w-4')}"></span> Log a trip
+      </a>
+      <a class="btn-primary" th:href="@{/vehicles/{id}/edit(id=${vehicle.id})}">
+        <span th:replace="~{fragments/icons :: icon('pencil','h-4 w-4')}"></span> Edit
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+
+    <!-- specification -->
+    <div class="card card-pad xl:col-span-2">
+      <h2 class="card-title mb-4">Specification</h2>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
+        <div><dt class="muted text-xs">Category</dt>
+          <dd class="mt-0.5 font-medium" th:text="${vehicle.category != null} ? ${vehicle.category.name} : '—'">—</dd></div>
+        <div><dt class="muted text-xs">Fuel</dt>
+          <dd class="mt-0.5 font-medium" th:text="${vehicle.fuelType != null} ? ${vehicle.fuelType.name} : '—'">—</dd></div>
+        <div><dt class="muted text-xs">Capacity</dt>
+          <dd class="mt-0.5 font-medium" th:text="${vehicle.capacity} ?: '—'">—</dd></div>
+        <div><dt class="muted text-xs">Engine no.</dt>
+          <dd class="mt-0.5 font-medium font-mono text-xs" th:text="${vehicle.engineNumber} ?: '—'">—</dd></div>
+        <div><dt class="muted text-xs">Chassis no.</dt>
+          <dd class="mt-0.5 font-medium font-mono text-xs" th:text="${vehicle.chassisNumber} ?: '—'">—</dd></div>
+        <div><dt class="muted text-xs">Wheels / tyres</dt>
+          <dd class="mt-0.5 font-medium" th:text="(${vehicle.numberOfWheels} ?: '—') + ' · ' + (${vehicle.tyreSize} ?: '—')">—</dd></div>
+        <div><dt class="muted text-xs">Odometer</dt>
+          <dd class="mt-0.5 font-medium tabular"
+              th:text="${#numbers.formatInteger(vehicle.odometerKm, 1, 'COMMA')} + ' km'">0 km</dd></div>
+        <div><dt class="muted text-xs">Registered</dt>
+          <dd class="mt-0.5 font-medium tabular"
+              th:text="${vehicle.registeredOn != null} ? ${#temporals.format(vehicle.registeredOn,'d MMM yyyy')} : '—'">—</dd></div>
+        <div><dt class="muted text-xs">Dimensions</dt>
+          <dd class="mt-0.5 font-medium tabular"
+              th:text="${vehicle.lengthMm != null} ? (${vehicle.lengthMm} + ' × ' + ${vehicle.widthMm} + ' × ' + ${vehicle.heightMm} + ' mm') : '—'">—</dd></div>
+      </dl>
+    </div>
+
+    <!-- value + renewals -->
+    <div class="space-y-4">
+      <div class="card card-pad">
+        <h2 class="card-title mb-3">Value</h2>
+        <p class="text-xs muted">Purchase price</p>
+        <p class="tabular text-lg font-semibold text-slate-900 dark:text-slate-50"
+           th:text="${vehicle.purchasePrice != null}
+                    ? 'Rs ' + ${#numbers.formatDecimal(vehicle.purchasePrice,1,'COMMA',2,'POINT')} : '—'">—</p>
+        <p class="mt-3 text-xs muted">Estimated book value today</p>
+        <p class="tabular text-lg font-semibold text-brand-600 dark:text-brand-400"
+           th:with="bv=${vehicle.currentBookValue()}"
+           th:text="${bv != null} ? 'Rs ' + ${#numbers.formatDecimal(bv,1,'COMMA',2,'POINT')} : '—'">—</p>
+        <p class="mt-2 text-xs muted" th:if="${vehicle.depreciationPerYear != null}"
+           th:text="'Straight line at ' + ${vehicle.depreciationPerYear} + '% a year'">—</p>
+      </div>
+
+      <div class="card card-pad">
+        <h2 class="card-title mb-3">Renewals</h2>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-center justify-between gap-3" th:with="d=${vehicle.insuranceExpiryDate}">
+            <span>
+              <span class="block font-medium">Insurance</span>
+              <span class="block text-xs muted" th:text="${vehicle.insuranceCompany} ?: 'No insurer recorded'">—</span>
+            </span>
+            <span th:if="${d == null}" class="muted">—</span>
+            <span th:if="${d != null}" class="shrink-0 tabular"
+                  th:classappend="${d.isBefore(T(java.time.LocalDate).now())} ? 'badge-rose'
+                                : (${d.isBefore(T(java.time.LocalDate).now().plusDays(30))} ? 'badge-amber' : 'badge-green')"
+                  th:text="${#temporals.format(d,'d MMM yyyy')}">1 Jan</span>
+          </div>
+          <div class="flex items-center justify-between gap-3" th:with="d=${vehicle.licenceExpiryDate}">
+            <span>
+              <span class="block font-medium">Revenue licence</span>
+              <span class="block font-mono text-xs muted" th:text="${vehicle.licenceNumber} ?: '—'">—</span>
+            </span>
+            <span th:if="${d == null}" class="muted">—</span>
+            <span th:if="${d != null}" class="shrink-0 tabular"
+                  th:classappend="${d.isBefore(T(java.time.LocalDate).now())} ? 'badge-rose'
+                                : (${d.isBefore(T(java.time.LocalDate).now().plusDays(30))} ? 'badge-amber' : 'badge-green')"
+                  th:text="${#temporals.format(d,'d MMM yyyy')}">1 Jan</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- cost history -->
+  <div class="card mt-4 overflow-hidden">
+    <div class="flex items-center justify-between px-5 pt-5 sm:px-6">
+      <h2 class="card-title">Cost history</h2>
+      <a class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+         th:href="@{/maintenance(q=${vehicle.registrationNumber})}">Open in maintenance</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(maintenance)}"
+         th:replace="~{fragments/ui :: empty('cog','No costs recorded','Fuel, servicing and repairs logged against this vehicle will appear here.')}"></div>
+
+    <div class="mt-4 overflow-x-auto" th:unless="${#lists.isEmpty(maintenance)}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th><th scope="col">Type</th><th scope="col">Description</th>
+            <th scope="col" class="text-right">Qty</th><th scope="col" class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="m : ${maintenance}">
+            <td class="tabular whitespace-nowrap" th:text="${#temporals.format(m.performedOn,'d MMM yyyy')}">1 Jan</td>
+            <td><span class="badge-blue" th:text="${m.type.label}">Fuel</span></td>
+            <td class="max-w-xs truncate" th:text="${m.description} ?: '—'">—</td>
+            <td class="text-right tabular" th:text="${#numbers.formatDecimal(m.quantity,1,'COMMA',2,'POINT')}">1</td>
+            <td class="text-right tabular font-medium"
+                th:text="'Rs ' + ${#numbers.formatDecimal(m.totalPrice,1,'COMMA',2,'POINT')}">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <!-- trip log -->
+    <div class="card overflow-hidden">
+      <h2 class="card-title px-5 pt-5 sm:px-6">Trip log</h2>
+      <div th:if="${#lists.isEmpty(logs)}"
+           th:replace="~{fragments/ui :: empty('clipboard','No log entries','Check-outs and odometer readings appear here.')}"></div>
+      <div class="mt-4 overflow-x-auto" th:unless="${#lists.isEmpty(logs)}">
+        <table class="table">
+          <thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">Driver</th>
+            <th scope="col" class="text-right">Odometer</th></tr></thead>
+          <tbody>
+            <tr th:each="l : ${logs}">
+              <td class="tabular whitespace-nowrap" th:text="${#temporals.format(l.loggedAt,'d MMM, HH:mm')}">1 Jan</td>
+              <td><span class="badge-slate" th:text="${l.logType.label}">Check out</span></td>
+              <td th:text="${l.employee != null} ? ${l.employee.name} : '—'">—</td>
+              <td class="text-right tabular"
+                  th:text="${l.odometerKm != null} ? ${#numbers.formatInteger(l.odometerKm,1,'COMMA')} : '—'">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- documents -->
+    <div class="card card-pad">
+      <h2 class="card-title mb-4">Documents</h2>
+
+      <ul class="mb-4 divide-y divide-slate-100 dark:divide-slate-800"
+          th:unless="${#lists.isEmpty(documents)}">
+        <li th:each="d : ${documents}" class="flex items-center gap-3 py-2.5">
+          <span class="text-slate-400"><span th:replace="~{fragments/icons :: icon('inbox','h-4 w-4')}"></span></span>
+          <a class="min-w-0 flex-1 truncate text-sm font-medium text-brand-600 hover:underline
+                    dark:text-brand-400" th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.fileName}">file.pdf</a>
+          <span class="shrink-0 text-xs tabular muted"
+                th:text="${#numbers.formatDecimal(d.sizeBytes / 1024.0, 1, 'COMMA', 0, 'POINT')} + ' KB'">10 KB</span>
+          <form method="post" th:action="@{/documents/{id}/delete(id=${d.id})}"
+                data-confirm="Delete this document?">
+            <button class="btn-ghost btn-sm p-1 text-rose-600 dark:text-rose-400" type="submit"
+                    aria-label="Delete document">
+              <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span>
+            </button>
+          </form>
+        </li>
+      </ul>
+      <p class="mb-4 text-sm muted" th:if="${#lists.isEmpty(documents)}">
+        No files attached yet.
+      </p>
+
+      <form th:action="@{/vehicles/{id}/documents(id=${vehicle.id})}" method="post"
+            enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+        <input type="file" name="file" required
+               class="block w-full flex-1 text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0
+                      file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700
+                      hover:file:bg-slate-200 dark:text-slate-300 dark:file:bg-slate-800 dark:file:text-slate-200">
+        <button class="btn-secondary" type="submit">
+          <span th:replace="~{fragments/icons :: icon('upload','h-4 w-4')}"></span> Upload
+        </button>
+      </form>
+      <p class="help">Up to 8 MB per file.</p>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

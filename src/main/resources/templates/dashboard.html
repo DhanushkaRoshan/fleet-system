@@ -1,0 +1,227 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Dashboard · Fleet Management</title></head>
+<body>
+<section>
+
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Dashboard</h1>
+    <p class="mt-1 text-sm muted">Fleet health, spend and what is due for renewal.</p>
+  </div>
+
+  <!-- ── KPI tiles ─────────────────────────────────────────────── -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+    <a th:href="@{/vehicles}" class="card card-pad transition hover:border-brand-300 hover:shadow-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium tracking-wide muted uppercase">Active vehicles</p>
+          <p class="mt-2 text-3xl font-semibold tabular text-slate-900 dark:text-slate-50"
+             th:text="${view.activeVehicles}">0</p>
+        </div>
+        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600
+                     dark:bg-brand-950/60 dark:text-brand-400">
+          <span th:replace="~{fragments/icons :: icon('truck','h-5 w-5')}"></span>
+        </span>
+      </div>
+      <p class="mt-3 text-xs muted">
+        Book value <span class="tabular font-medium text-slate-700 dark:text-slate-300"
+          th:text="'Rs ' + ${#numbers.formatDecimal(view.fleetValue, 1, 'COMMA', 0, 'POINT')}">0</span>
+      </p>
+    </a>
+
+    <a th:href="@{/employees}" class="card card-pad transition hover:border-brand-300 hover:shadow-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium tracking-wide muted uppercase">Staff on the books</p>
+          <p class="mt-2 text-3xl font-semibold tabular text-slate-900 dark:text-slate-50"
+             th:text="${view.activeEmployees}">0</p>
+        </div>
+        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600
+                     dark:bg-emerald-950/60 dark:text-emerald-400">
+          <span th:replace="~{fragments/icons :: icon('users','h-5 w-5')}"></span>
+        </span>
+      </div>
+      <p class="mt-3 text-xs muted">
+        <span class="tabular font-medium text-slate-700 dark:text-slate-300"
+              th:text="${view.activeDrivers}">0</span> of them drivers
+      </p>
+    </a>
+
+    <a th:href="@{/schedules}" class="card card-pad transition hover:border-brand-300 hover:shadow-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium tracking-wide muted uppercase">Trips running now</p>
+          <p class="mt-2 text-3xl font-semibold tabular text-slate-900 dark:text-slate-50"
+             th:text="${view.tripsInProgress}">0</p>
+        </div>
+        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600
+                     dark:bg-amber-950/60 dark:text-amber-400">
+          <span th:replace="~{fragments/icons :: icon('calendar','h-5 w-5')}"></span>
+        </span>
+      </div>
+      <p class="mt-3 text-xs muted">
+        <span class="tabular font-medium text-slate-700 dark:text-slate-300"
+              th:text="${#lists.size(view.upcomingTrips)}">0</span> starting in the next 7 days
+      </p>
+    </a>
+
+    <a th:href="@{/reports}" class="card card-pad transition hover:border-brand-300 hover:shadow-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-medium tracking-wide muted uppercase">Spend this month</p>
+          <p class="mt-2 text-3xl font-semibold tabular text-slate-900 dark:text-slate-50"
+             th:text="'Rs ' + ${#numbers.formatDecimal(view.spendThisMonth, 1, 'COMMA', 0, 'POINT')}">0</p>
+        </div>
+        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 text-rose-600
+                     dark:bg-rose-950/60 dark:text-rose-400">
+          <span th:replace="~{fragments/icons :: icon('chart','h-5 w-5')}"></span>
+        </span>
+      </div>
+      <p class="mt-3 text-xs muted" th:with="chg=${view.spendChangePercent()}">
+        <span th:if="${chg == null}">No comparable month yet</span>
+        <th:block th:if="${chg != null}">
+          <span class="font-medium tabular"
+                th:classappend="${chg.signum() > 0} ? 'text-rose-600 dark:text-rose-400'
+                                                    : 'text-emerald-600 dark:text-emerald-400'"
+                th:text="${chg.signum() > 0 ? '+' : ''} + ${chg} + '%'">0%</span>
+          versus last month
+        </th:block>
+      </p>
+    </a>
+  </div>
+
+  <!-- ── charts ────────────────────────────────────────────────── -->
+  <div class="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
+
+    <!-- 12-month trend: CSS bars, no charting library -->
+    <div class="card card-pad xl:col-span-2">
+      <div class="mb-5 flex items-baseline justify-between">
+        <h2 class="card-title">Spend over the last 12 months</h2>
+        <span class="text-xs muted">Rs, all categories</span>
+      </div>
+
+      <div class="flex h-52 items-end gap-1.5 sm:gap-2.5">
+        <div th:each="label, it : ${view.monthLabels}" class="group flex h-full flex-1 flex-col justify-end">
+          <div class="relative flex h-full items-end">
+            <div class="w-full rounded-t-md bg-brand-500 transition-all group-hover:bg-brand-600
+                        dark:bg-brand-600 dark:group-hover:bg-brand-500"
+                 th:style="'height:' + ${view.monthPercents()[it.index]} + '%'"
+                 th:styleappend="${view.monthPercents()[it.index] == 0} ? 'min-height:2px;'"></div>
+            <span class="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2
+                         rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium whitespace-nowrap
+                         text-white group-hover:block dark:bg-slate-700"
+                  th:text="'Rs ' + ${#numbers.formatDecimal(view.monthTotals[it.index], 1, 'COMMA', 0, 'POINT')}">0</span>
+          </div>
+          <span class="mt-2 truncate text-center text-[10px] muted sm:text-[11px]"
+                th:text="${label}">Jan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- category split -->
+    <div class="card card-pad">
+      <h2 class="card-title mb-5">Where the money goes</h2>
+
+      <div th:if="${#lists.isEmpty(view.costCategoryLabels)}" class="py-8 text-center text-sm muted">
+        No spend recorded yet.
+      </div>
+
+      <ul class="space-y-3.5" th:unless="${#lists.isEmpty(view.costCategoryLabels)}">
+        <li th:each="label, it : ${view.costCategoryLabels}">
+          <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+            <span class="truncate font-medium text-slate-700 dark:text-slate-300" th:text="${label}">Fuel</span>
+            <span class="shrink-0 tabular muted"
+                  th:text="'Rs ' + ${#numbers.formatDecimal(view.costCategoryTotals[it.index], 1, 'COMMA', 0, 'POINT')}">0</span>
+          </div>
+          <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div class="h-full rounded-full bg-brand-500 dark:bg-brand-600"
+                 th:style="'width:' + ${view.categoryPercents()[it.index]} + '%'"></div>
+          </div>
+        </li>
+      </ul>
+
+      <p class="mt-5 border-t border-slate-200 pt-4 text-sm dark:border-slate-800"
+         th:unless="${#lists.isEmpty(view.costCategoryLabels)}">
+        <span class="muted">12-month total</span>
+        <span class="float-right font-semibold tabular text-slate-900 dark:text-slate-100"
+              th:text="'Rs ' + ${#numbers.formatDecimal(view.categoryGrandTotal(), 1, 'COMMA', 0, 'POINT')}">0</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ── alerts + upcoming ─────────────────────────────────────── -->
+  <div class="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+
+    <div class="card">
+      <div class="flex items-center justify-between px-5 pt-5 sm:px-6">
+        <h2 class="card-title">Renewals due</h2>
+        <span class="badge-slate tabular" th:text="${#lists.size(view.alerts)}">0</span>
+      </div>
+
+      <div th:if="${#lists.isEmpty(view.alerts)}"
+           th:replace="~{fragments/ui :: empty('check','Nothing expiring','No licences or insurance policies fall due in the next 60 days.')}"></div>
+
+      <ul th:unless="${#lists.isEmpty(view.alerts)}" class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+        <li th:each="a : ${view.alerts}">
+          <a th:href="@{${a.detailUrl()}}"
+             class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 sm:px-6 dark:hover:bg-slate-800/50">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                  th:classappend="${a.severity() == 'overdue'} ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'
+                                : (${a.severity() == 'urgent'} ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400'
+                                                              : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')">
+              <span th:replace="~{fragments/icons :: icon('alert','h-4 w-4')}"></span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+                    th:text="${a.subject()}">WP NA-1234</span>
+              <span class="block text-xs muted" th:text="${a.kind()}">Insurance</span>
+            </span>
+            <span class="shrink-0 text-right">
+              <span class="block text-xs font-medium tabular text-slate-700 dark:text-slate-300"
+                    th:text="${#temporals.format(a.dueOn(), 'd MMM yyyy')}">1 Jan 2026</span>
+              <span class="block text-xs tabular"
+                    th:classappend="${a.daysLeft() < 0} ? 'text-rose-600 dark:text-rose-400' : 'muted'"
+                    th:text="${a.daysLeft() < 0}
+                             ? ${-a.daysLeft()} + ' days overdue'
+                             : ${a.daysLeft()} + ' days left'">30 days left</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="flex items-center justify-between px-5 pt-5 sm:px-6">
+        <h2 class="card-title">Next 7 days</h2>
+        <a class="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+           th:href="@{/schedules}">All schedules</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(view.upcomingTrips)}"
+           th:replace="~{fragments/ui :: empty('calendar','No trips booked','Nothing is scheduled to start in the next week.')}"></div>
+
+      <ul th:unless="${#lists.isEmpty(view.upcomingTrips)}"
+          class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+        <li th:each="s : ${view.upcomingTrips}" class="px-5 py-3 sm:px-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100"
+                 th:text="${s.title}">Colombo to Kandy</p>
+              <p class="mt-0.5 text-xs muted tabular"
+                 th:text="${#temporals.format(s.startAt, 'EEE d MMM, HH:mm')} + ' – ' + ${#temporals.format(s.endAt, 'HH:mm')}">
+                Mon 1 Jan, 06:00 – 12:00</p>
+            </div>
+            <span class="shrink-0"
+                  th:classappend="${s.scheduleStatus.name() == 'IN_PROGRESS'} ? 'badge-amber'
+                                : (${s.scheduleStatus.name() == 'COMPLETED'} ? 'badge-green' : 'badge-blue')"
+                  th:text="${s.scheduleStatus.label}">Planned</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Reports · Fleet Management</title></head>
+<body>
+<section>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Fleet spend</h1>
+      <p class="mt-1 text-sm muted" th:text="'Covering ' + ${report.filter().describe()}">Covering …</p>
+    </div>
+    <a class="btn-primary"
+       th:href="@{/reports/spend.pdf(from=${report.filter().from},to=${report.filter().to})}">
+      <span th:replace="~{fragments/icons :: icon('download','h-4 w-4')}"></span> Download PDF</a>
+  </div>
+
+  <form th:action="@{/reports}" th:object="${filter}" method="get" class="card card-pad mb-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div><label class="label" for="from">From</label>
+        <input class="input" id="from" th:field="*{from}" type="date"></div>
+      <div><label class="label" for="to">To</label>
+        <input class="input" id="to" th:field="*{to}" type="date"></div>
+      <div class="flex items-end"><button class="btn-primary w-full" type="submit">Run report</button></div>
+    </div>
+  </form>
+
+  <div class="card card-pad mb-4">
+    <p class="text-xs font-medium tracking-wide muted uppercase">Total spend</p>
+    <p class="mt-1 text-3xl font-semibold tabular text-slate-900 dark:text-slate-50"
+       th:text="'Rs ' + ${#numbers.formatDecimal(report.total(),1,'COMMA',2,'POINT')}">0</p>
+  </div>
+
+  <div th:if="${report.isEmpty()}" class="card">
+    <div th:replace="~{fragments/ui :: empty('chart','Nothing in this range','No maintenance records fall between these dates.')}"></div>
+  </div>
+
+  <div th:unless="${report.isEmpty()}" class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div class="card overflow-hidden">
+      <h2 class="card-title px-5 pt-5 sm:px-6">By category</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="table">
+          <thead><tr><th scope="col">Category</th><th scope="col" class="text-right">Entries</th>
+            <th scope="col" class="text-right">Total</th></tr></thead>
+          <tbody>
+            <tr th:each="r : ${report.byType()}">
+              <td><span class="badge-blue" th:text="${r.type.label}">Fuel</span></td>
+              <td class="text-right tabular" th:text="${r.entryCount}">0</td>
+              <td class="text-right tabular font-medium"
+                  th:text="'Rs ' + ${#numbers.formatDecimal(r.total,1,'COMMA',2,'POINT')}">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card overflow-hidden">
+      <h2 class="card-title px-5 pt-5 sm:px-6">By vehicle</h2>
+      <div class="mt-4 max-h-[30rem] overflow-y-auto">
+        <table class="table">
+          <thead><tr><th scope="col">Vehicle</th><th scope="col" class="text-right">Entries</th>
+            <th scope="col" class="text-right">Total</th></tr></thead>
+          <tbody>
+            <tr th:each="r : ${report.byVehicle()}">
+              <td>
+                <a class="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                   th:href="@{/vehicles/{id}(id=${r.vehicleId})}"
+                   th:text="${r.registrationNumber}">WP NA-1234</a>
+              </td>
+              <td class="text-right tabular" th:text="${r.entryCount}">0</td>
+              <td class="text-right tabular font-medium"
+                  th:text="'Rs ' + ${#numbers.formatDecimal(r.total,1,'COMMA',2,'POINT')}">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

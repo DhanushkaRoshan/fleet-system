@@ -1,0 +1,177 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${form.new} ? 'Add vehicle · Fleet Management' : 'Edit vehicle · Fleet Management'">Vehicle</title></head>
+<body>
+<section>
+
+  <div class="mb-6">
+    <a class="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline
+              dark:text-brand-400" th:href="@{/vehicles}">
+      <span th:replace="~{fragments/icons :: icon('chevron-left','h-4 w-4')}"></span> Vehicles
+    </a>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+        th:text="${form.new} ? 'Add a vehicle' : 'Edit vehicle'">Add a vehicle</h1>
+  </div>
+
+  <form th:action="@{/vehicles/save}" th:object="${form}" method="post" class="space-y-4">
+    <input type="hidden" th:field="*{id}">
+    <div th:replace="~{fragments/ui :: errors('form')}"></div>
+
+    <div class="card card-pad">
+      <p class="fieldset-title">Identity</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <label class="label" for="registrationNumber">Registration number *</label>
+          <input class="input" th:classappend="${#fields.hasErrors('registrationNumber')} ? 'input-error'"
+                 id="registrationNumber" th:field="*{registrationNumber}" required placeholder="WP NA-1234">
+          <p class="field-error" th:if="${#fields.hasErrors('registrationNumber')}"
+             th:errors="*{registrationNumber}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="make">Make</label>
+          <input class="input" id="make" th:field="*{make}" placeholder="Tata">
+        </div>
+        <div>
+          <label class="label" for="model">Model</label>
+          <input class="input" id="model" th:field="*{model}" placeholder="LP 1512">
+        </div>
+        <div>
+          <label class="label" for="classType">Class</label>
+          <input class="input" id="classType" th:field="*{classType}" placeholder="Bus">
+        </div>
+        <div>
+          <label class="label" for="categoryId">Category</label>
+          <select class="input" id="categoryId" th:field="*{categoryId}">
+            <option value="">— none —</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Bus</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="fuelTypeId">Fuel type</label>
+          <select class="input" id="fuelTypeId" th:field="*{fuelTypeId}">
+            <option value="">— none —</option>
+            <option th:each="f : ${fuelTypes}" th:value="${f.id}" th:text="${f.name}">Diesel</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <p class="fieldset-title">Technical</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label class="label" for="engineNumber">Engine number</label>
+          <input class="input" id="engineNumber" th:field="*{engineNumber}">
+        </div>
+        <div>
+          <label class="label" for="chassisNumber">Chassis number</label>
+          <input class="input" id="chassisNumber" th:field="*{chassisNumber}">
+        </div>
+        <div>
+          <label class="label" for="capacity">Capacity</label>
+          <input class="input" id="capacity" th:field="*{capacity}" placeholder="54 seats">
+        </div>
+        <div>
+          <label class="label" for="yearManufactured">Year manufactured</label>
+          <input class="input tabular" th:classappend="${#fields.hasErrors('yearManufactured')} ? 'input-error'"
+                 id="yearManufactured" th:field="*{yearManufactured}" type="number" min="1900" max="2100">
+          <p class="field-error" th:if="${#fields.hasErrors('yearManufactured')}"
+             th:errors="*{yearManufactured}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="numberOfWheels">Wheels</label>
+          <input class="input tabular" id="numberOfWheels" th:field="*{numberOfWheels}" type="number" min="0" max="64">
+        </div>
+        <div>
+          <label class="label" for="tyreSize">Tyre size</label>
+          <input class="input" id="tyreSize" th:field="*{tyreSize}" placeholder="215/75R17.5">
+        </div>
+        <div>
+          <label class="label" for="odometerKm">Odometer (km)</label>
+          <input class="input tabular" id="odometerKm" th:field="*{odometerKm}" type="number" min="0">
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+          <label class="label" for="lengthMm">Length (mm)</label>
+          <input class="input tabular" id="lengthMm" th:field="*{lengthMm}" type="number" min="0">
+        </div>
+        <div>
+          <label class="label" for="widthMm">Width (mm)</label>
+          <input class="input tabular" id="widthMm" th:field="*{widthMm}" type="number" min="0">
+        </div>
+        <div>
+          <label class="label" for="heightMm">Height (mm)</label>
+          <input class="input tabular" id="heightMm" th:field="*{heightMm}" type="number" min="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <p class="fieldset-title">Ownership and cost</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label class="label" for="purchasePrice">Purchase price</label>
+          <input class="input tabular" th:classappend="${#fields.hasErrors('purchasePrice')} ? 'input-error'"
+                 id="purchasePrice" th:field="*{purchasePrice}" type="number" step="0.01" min="0">
+          <p class="field-error" th:if="${#fields.hasErrors('purchasePrice')}"
+             th:errors="*{purchasePrice}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="depreciationPerYear">Depreciation (% per year)</label>
+          <input class="input tabular" th:classappend="${#fields.hasErrors('depreciationPerYear')} ? 'input-error'"
+                 id="depreciationPerYear" th:field="*{depreciationPerYear}" type="number" step="0.01" min="0" max="100">
+          <p class="field-error" th:if="${#fields.hasErrors('depreciationPerYear')}"
+             th:errors="*{depreciationPerYear}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="importedOn">Imported on</label>
+          <input class="input" id="importedOn" th:field="*{importedOn}" type="date">
+        </div>
+        <div>
+          <label class="label" for="registeredOn">Registered on</label>
+          <input class="input" id="registeredOn" th:field="*{registeredOn}" type="date">
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <p class="fieldset-title">Insurance and licence</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="lg:col-span-2">
+          <label class="label" for="insuranceCompany">Insurer</label>
+          <input class="input" id="insuranceCompany" th:field="*{insuranceCompany}">
+        </div>
+        <div>
+          <label class="label" for="insuranceExpiryDate">Insurance expires</label>
+          <input class="input" id="insuranceExpiryDate" th:field="*{insuranceExpiryDate}" type="date">
+        </div>
+        <div></div>
+        <div class="lg:col-span-2">
+          <label class="label" for="licenceNumber">Revenue licence number</label>
+          <input class="input" id="licenceNumber" th:field="*{licenceNumber}">
+        </div>
+        <div>
+          <label class="label" for="licenceExpiryDate">Licence expires</label>
+          <input class="input" id="licenceExpiryDate" th:field="*{licenceExpiryDate}" type="date">
+        </div>
+      </div>
+
+      <label class="mt-5 flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+        <input type="checkbox" th:field="*{active}"
+               class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500
+                      dark:border-slate-600 dark:bg-slate-800">
+        Vehicle is in service
+      </label>
+    </div>
+
+    <div class="flex items-center justify-end gap-2">
+      <a class="btn-secondary" th:href="@{/vehicles}">Cancel</a>
+      <button class="btn-primary" type="submit">Save vehicle</button>
+    </div>
+  </form>
+
+</section>
+</body>
+</html>

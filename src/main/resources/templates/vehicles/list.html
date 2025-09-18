@@ -1,0 +1,93 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Vehicles · Fleet Management</title></head>
+<body>
+<section th:with="extra=${(q != null and !q.isEmpty()) ? ('q=' + #uris.escapeQueryParam(q) + '&amp;') : ''}">
+
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Vehicles</h1>
+      <p class="mt-1 text-sm muted">
+        <span class="tabular" th:text="${page.totalElements}">0</span> in the register
+      </p>
+    </div>
+    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div th:replace="~{fragments/ui :: search('/vehicles', ${q}, 'Registration, make, model…')}"></div>
+      <a class="btn-primary" th:href="@{/vehicles/new}">
+        <span th:replace="~{fragments/icons :: icon('plus','h-4 w-4')}"></span> Add vehicle
+      </a>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div th:if="${page.isEmpty()}"
+         th:replace="~{fragments/ui :: empty('truck','No vehicles found','Adjust your search, or add the first vehicle to the register.')}"></div>
+
+    <div class="overflow-x-auto" th:unless="${page.isEmpty()}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Registration</th>
+            <th scope="col">Vehicle</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="text-right">Odometer</th>
+            <th scope="col">Insurance</th>
+            <th scope="col">Licence</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="v : ${page.content}">
+            <td>
+              <a class="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                 th:href="@{/vehicles/{id}(id=${v.id})}" th:text="${v.registrationNumber}">WP NA-1234</a>
+              <span class="badge-slate ml-1.5" th:if="${v.status.name() == 'INACTIVE'}">Inactive</span>
+            </td>
+            <td>
+              <span class="block text-slate-900 dark:text-slate-100"
+                    th:text="${v.make} + ' ' + ${v.model}">Tata LP</span>
+              <span class="block text-xs muted"
+                    th:text="${v.classType} + (${v.yearManufactured != null} ? ' · ' + ${v.yearManufactured} : '')">Bus</span>
+            </td>
+            <td><span class="badge-slate" th:if="${v.category != null}"
+                      th:text="${v.category.name}">Bus</span></td>
+            <td class="text-right tabular"
+                th:text="${#numbers.formatInteger(v.odometerKm, 1, 'COMMA')} + ' km'">0 km</td>
+            <td th:with="d=${v.insuranceExpiryDate}">
+              <span th:if="${d == null}" class="muted">—</span>
+              <span th:if="${d != null}" class="tabular"
+                    th:classappend="${d.isBefore(T(java.time.LocalDate).now())} ? 'badge-rose'
+                                  : (${d.isBefore(T(java.time.LocalDate).now().plusDays(30))} ? 'badge-amber' : 'badge-green')"
+                    th:text="${#temporals.format(d, 'd MMM yyyy')}">1 Jan 2026</span>
+            </td>
+            <td th:with="d=${v.licenceExpiryDate}">
+              <span th:if="${d == null}" class="muted">—</span>
+              <span th:if="${d != null}" class="tabular"
+                    th:classappend="${d.isBefore(T(java.time.LocalDate).now())} ? 'badge-rose'
+                                  : (${d.isBefore(T(java.time.LocalDate).now().plusDays(30))} ? 'badge-amber' : 'badge-green')"
+                    th:text="${#temporals.format(d, 'd MMM yyyy')}">1 Jan 2026</span>
+            </td>
+            <td class="text-right whitespace-nowrap">
+              <a class="btn-ghost btn-sm p-1.5" th:href="@{/vehicles/{id}/edit(id=${v.id})}"
+                 title="Edit" aria-label="Edit">
+                <span th:replace="~{fragments/icons :: icon('pencil','h-4 w-4')}"></span>
+              </a>
+              <form class="inline" method="post" th:action="@{/vehicles/{id}/delete(id=${v.id})}"
+                    th:data-confirm="'Remove ' + ${v.registrationNumber} + ' from the register?'">
+                <button class="btn-ghost btn-sm p-1.5 text-rose-600 hover:bg-rose-50 dark:text-rose-400
+                               dark:hover:bg-rose-950/40" type="submit" title="Remove" aria-label="Remove">
+                  <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span>
+                </button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:replace="~{fragments/ui :: pager(${page}, ${pageWindow}, '/vehicles', ${extra})}"></div>
+  </div>
+
+</section>
+</body>
+</html>

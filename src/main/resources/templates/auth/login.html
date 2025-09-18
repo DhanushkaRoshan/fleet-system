@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Fleet Management</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="icon" th:href="@{/images/favicon.svg}" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem('fleet-theme');
+        if (s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="grid min-h-screen place-items-center px-4 py-10">
+
+  <div class="w-full max-w-sm">
+    <div class="mb-7 flex flex-col items-center text-center">
+      <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white">
+        <span th:replace="~{fragments/icons :: icon('truck','h-6 w-6')}"></span>
+      </span>
+      <h1 class="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+        Fleet Management
+      </h1>
+      <p class="mt-1 text-sm muted">Sign in to continue</p>
+    </div>
+
+    <div class="card card-pad">
+      <div th:if="${param.error}" role="alert"
+           class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800
+                  dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+        That employee number and password did not match.
+      </div>
+      <div th:if="${param.logout}" role="status"
+           class="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700
+                  dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        You have been signed out.
+      </div>
+      <div th:if="${successMessage}" role="status"
+           class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800
+                  dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+           th:text="${successMessage}">Done</div>
+
+      <form th:action="@{/login}" method="post" class="space-y-4">
+        <div>
+          <label class="label" for="employeeNumber">Employee number</label>
+          <input class="input" id="employeeNumber" name="employeeNumber" type="text"
+                 autocomplete="username" required autofocus placeholder="EMP001">
+        </div>
+        <div>
+          <label class="label" for="password">Password</label>
+          <input class="input" id="password" name="password" type="password"
+                 autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button class="btn-primary w-full" type="submit">Sign in</button>
+      </form>
+
+      <p class="mt-4 text-center text-sm">
+        <a class="font-medium text-brand-600 hover:underline dark:text-brand-400"
+           th:href="@{/forgot-password}">Forgotten your password?</a>
+      </p>
+    </div>
+
+    <p class="mt-6 text-center text-xs muted">
+      Demo sign-in — <span class="font-mono">EMP001</span> / <span class="font-mono">admin12345</span>
+    </p>
+  </div>
+
+</body>
+</html>

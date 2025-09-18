@@ -1,0 +1,51 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Activity log · Fleet Management</title></head>
+<body>
+<section>
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Activity log</h1>
+    <p class="mt-1 text-sm muted">Every create, update and delete, with who did it.</p>
+  </div>
+
+  <nav class="mb-5" th:replace="~{settings/tabs :: tabs('activity')}"></nav>
+
+  <div class="card overflow-hidden">
+    <div th:if="${entries.isEmpty()}"
+         th:replace="~{fragments/ui :: empty('clock','Nothing recorded yet','Changes made through the app will show up here.')}"></div>
+
+    <div class="overflow-x-auto" th:unless="${entries.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th>
+          <th scope="col">Record</th><th scope="col">Detail</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${entries.content}">
+            <td class="tabular whitespace-nowrap"
+                th:text="${#temporals.format(e.createdAt,'d MMM yyyy, HH:mm')}">1 Jan</td>
+            <td class="font-mono text-xs" th:text="${e.username} ?: '—'">EMP001</td>
+            <td>
+              <span th:classappend="${e.action == 'DELETE'} ? 'badge-rose'
+                    : (${e.action == 'CREATE'} ? 'badge-green' : 'badge-slate')"
+                    th:text="${e.action}">UPDATE</span>
+            </td>
+            <td th:text="${e.entityType} + (${e.entityId != null} ? ' #' + ${e.entityId} : '')">Vehicle #1</td>
+            <td class="max-w-md truncate muted" th:text="${e.detail} ?: '—'">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div th:if="${entries.totalPages > 1}"
+         class="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm
+                dark:border-slate-800">
+      <a class="btn-secondary btn-sm" th:classappend="${entries.first} ? 'pointer-events-none opacity-40'"
+         th:href="@{/settings/activity(page=${entries.number - 1})}">Previous</a>
+      <span class="muted tabular"
+            th:text="'Page ' + ${entries.number + 1} + ' of ' + ${entries.totalPages}">Page 1</span>
+      <a class="btn-secondary btn-sm" th:classappend="${entries.last} ? 'pointer-events-none opacity-40'"
+         th:href="@{/settings/activity(page=${entries.number + 1})}">Next</a>
+    </div>
+  </div>
+</section>
+</body>
+</html>

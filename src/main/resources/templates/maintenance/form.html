@@ -1,0 +1,119 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title th:text="${form.new} ? 'Log a cost · Fleet Management' : 'Edit record · Fleet Management'">Maintenance</title></head>
+<body>
+<section>
+  <div class="mb-6">
+    <a class="mb-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline
+              dark:text-brand-400" th:href="@{/maintenance}">
+      <span th:replace="~{fragments/icons :: icon('chevron-left','h-4 w-4')}"></span> Maintenance</a>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+        th:text="${form.new} ? 'Log a cost' : 'Edit record'">Log a cost</h1>
+  </div>
+
+  <form th:action="@{/maintenance/save}" th:object="${form}" method="post" class="space-y-4">
+    <input type="hidden" th:field="*{id}">
+    <div th:replace="~{fragments/ui :: errors('form')}"></div>
+
+    <div class="card card-pad">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <label class="label" for="vehicleId">Vehicle *</label>
+          <select class="input" th:classappend="${#fields.hasErrors('vehicleId')} ? 'input-error'"
+                  id="vehicleId" th:field="*{vehicleId}" required>
+            <option value="">— select —</option>
+            <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.displayName()}">WP NA-1234</option>
+          </select>
+          <p class="field-error" th:if="${#fields.hasErrors('vehicleId')}" th:errors="*{vehicleId}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="type">Type *</label>
+          <select class="input" id="type" th:field="*{type}" required>
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}">Fuel</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="performedOn">Date *</label>
+          <input class="input" th:classappend="${#fields.hasErrors('performedOn')} ? 'input-error'"
+                 id="performedOn" th:field="*{performedOn}" type="date" required>
+          <p class="field-error" th:if="${#fields.hasErrors('performedOn')}" th:errors="*{performedOn}">Error</p>
+        </div>
+
+        <div data-accessory-row hidden>
+          <label class="label" for="accessoryId">Accessory</label>
+          <select class="input" id="accessoryId" th:field="*{accessoryId}">
+            <option value="">— none —</option>
+            <option th:each="a : ${accessories}" th:value="${a.id}" th:text="${a.name}">Tyre</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="vendorId">Vendor</label>
+          <select class="input" id="vendorId" th:field="*{vendorId}">
+            <option value="">— none —</option>
+            <option th:each="v : ${vendors}" th:value="${v.id}" th:text="${v.name}">Vendor</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="referenceNumber">Invoice / reference</label>
+          <input class="input" id="referenceNumber" th:field="*{referenceNumber}">
+        </div>
+
+        <div data-expiry-row hidden>
+          <label class="label" for="expiresOn">Renews on</label>
+          <input class="input" th:classappend="${#fields.hasErrors('expiresOn')} ? 'input-error'"
+                 id="expiresOn" th:field="*{expiresOn}" type="date">
+          <p class="field-error" th:if="${#fields.hasErrors('expiresOn')}" th:errors="*{expiresOn}">Error</p>
+          <p class="help">Drives the dashboard renewal alerts.</p>
+        </div>
+        <div>
+          <label class="label" for="odometerKm">Odometer (km)</label>
+          <input class="input tabular" id="odometerKm" th:field="*{odometerKm}" type="number" min="0">
+          <p class="help">Also updates the vehicle if it is a higher reading.</p>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="label" for="description">Description</label>
+          <input class="input" id="description" th:field="*{description}"
+                 placeholder="Routine 10,000 km service">
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <p class="fieldset-title">Cost</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div>
+          <label class="label" for="quantity">Quantity *</label>
+          <input class="input tabular" th:classappend="${#fields.hasErrors('quantity')} ? 'input-error'"
+                 id="quantity" th:field="*{quantity}" type="number" step="0.01" min="0" required>
+          <p class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="unitPrice">Unit price *</label>
+          <input class="input tabular" th:classappend="${#fields.hasErrors('unitPrice')} ? 'input-error'"
+                 id="unitPrice" th:field="*{unitPrice}" type="number" step="0.01" min="0" required>
+          <p class="field-error" th:if="${#fields.hasErrors('unitPrice')}" th:errors="*{unitPrice}">Error</p>
+        </div>
+        <div>
+          <label class="label" for="discount">Discount</label>
+          <input class="input tabular" th:classappend="${#fields.hasErrors('discount')} ? 'input-error'"
+                 id="discount" th:field="*{discount}" type="number" step="0.01" min="0">
+          <p class="field-error" th:if="${#fields.hasErrors('discount')}" th:errors="*{discount}">Error</p>
+        </div>
+        <div class="flex flex-col justify-end">
+          <span class="label">Line total</span>
+          <p class="rounded-lg bg-slate-100 px-3 py-2 text-lg font-semibold tabular text-slate-900
+                    dark:bg-slate-800 dark:text-slate-50">
+            Rs <span data-line-total>0.00</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2">
+      <a class="btn-secondary" th:href="@{/maintenance}">Cancel</a>
+      <button class="btn-primary" type="submit">Save record</button>
+    </div>
+  </form>
+</section>
+</body>
+</html>

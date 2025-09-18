@@ -1,0 +1,91 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Schedules · Fleet Management</title></head>
+<body>
+<section th:with="extra=${((q != null and !q.isEmpty()) ? ('q=' + #uris.escapeQueryParam(q) + '&amp;') : '')
+                        + ((status != null) ? ('status=' + status.name() + '&amp;') : '')}">
+
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Schedules</h1>
+      <p class="mt-1 text-sm muted">Trip bookings. A vehicle cannot be booked twice for the same window.</p>
+    </div>
+    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div th:replace="~{fragments/ui :: search('/schedules', ${q}, 'Route, title, registration…')}"></div>
+      <a class="btn-primary" th:href="@{/schedules/new}">
+        <span th:replace="~{fragments/icons :: icon('plus','h-4 w-4')}"></span> New schedule</a>
+    </div>
+  </div>
+
+  <nav class="mb-4 flex flex-wrap gap-2">
+    <a class="btn-secondary btn-sm" th:classappend="${status == null} ? 'border-brand-600 text-brand-700 dark:text-brand-300'"
+       th:href="@{/schedules}">All</a>
+    <a th:each="s : ${statuses}" class="btn-secondary btn-sm"
+       th:classappend="${status != null and status.name() == s.name()} ? 'border-brand-600 text-brand-700 dark:text-brand-300'"
+       th:href="@{/schedules(status=${s})}" th:text="${s.label}">Planned</a>
+  </nav>
+
+  <div class="card overflow-hidden">
+    <div th:if="${page.isEmpty()}"
+         th:replace="~{fragments/ui :: empty('calendar','No schedules found','Book a trip to assign a vehicle and a driver.')}"></div>
+    <div class="overflow-x-auto" th:unless="${page.isEmpty()}">
+      <table class="table">
+        <thead><tr>
+          <th scope="col">Trip</th><th scope="col">Window</th><th scope="col">Vehicles</th>
+          <th scope="col">Drivers</th><th scope="col">Status</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="s : ${page.content}">
+            <td>
+              <span class="block font-medium text-slate-900 dark:text-slate-100" th:text="${s.title}">Trip</span>
+              <span class="block text-xs muted"
+                    th:text="(${s.startFrom} ?: '?') + ' → ' + (${s.endTo} ?: '?')">A → B</span>
+            </td>
+            <td class="whitespace-nowrap tabular">
+              <span class="block" th:text="${#temporals.format(s.startAt,'d MMM yyyy, HH:mm')}">1 Jan</span>
+              <span class="block text-xs muted" th:text="'to ' + ${#temporals.format(s.endAt,'d MMM, HH:mm')}">to</span>
+            </td>
+            <td>
+              <span th:each="v, it : ${s.vehicles}" class="badge-slate mr-1"
+                    th:text="${v.registrationNumber}">WP</span>
+              <span th:if="${#sets.isEmpty(s.vehicles)}" class="muted">—</span>
+            </td>
+            <td>
+              <span th:each="d : ${s.drivers}" class="block text-sm" th:text="${d.name}">Driver</span>
+              <span th:if="${#sets.isEmpty(s.drivers)}" class="muted">Unassigned</span>
+            </td>
+            <td>
+              <span th:classappend="${s.scheduleStatus.name() == 'IN_PROGRESS'} ? 'badge-amber'
+                    : (${s.scheduleStatus.name() == 'COMPLETED'} ? 'badge-green'
+                    : (${s.scheduleStatus.name() == 'CANCELLED'} ? 'badge-rose' : 'badge-blue'))"
+                    th:text="${s.scheduleStatus.label}">Planned</span>
+            </td>
+            <td class="text-right whitespace-nowrap">
+              <form class="inline" method="post" th:action="@{/schedules/{id}/status(id=${s.id})}"
+                    th:if="${s.scheduleStatus.name() == 'PLANNED'}">
+                <input type="hidden" name="status" value="IN_PROGRESS">
+                <button class="btn-ghost btn-sm" type="submit" title="Mark in progress">Start</button>
+              </form>
+              <form class="inline" method="post" th:action="@{/schedules/{id}/status(id=${s.id})}"
+                    th:if="${s.scheduleStatus.name() == 'IN_PROGRESS'}">
+                <input type="hidden" name="status" value="COMPLETED">
+                <button class="btn-ghost btn-sm" type="submit" title="Mark completed">Complete</button>
+              </form>
+              <a class="btn-ghost btn-sm p-1.5" th:href="@{/schedules/{id}/edit(id=${s.id})}" aria-label="Edit">
+                <span th:replace="~{fragments/icons :: icon('pencil','h-4 w-4')}"></span></a>
+              <form class="inline" method="post" th:action="@{/schedules/{id}/delete(id=${s.id})}"
+                    data-confirm="Remove this schedule?">
+                <button class="btn-ghost btn-sm p-1.5 text-rose-600 dark:text-rose-400" type="submit" aria-label="Remove">
+                  <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span></button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div th:replace="~{fragments/ui :: pager(${page}, ${pageWindow}, '/schedules', ${extra})}"></div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!-- Shared building blocks: flash banners, page headers, pagination, empty states. -->
+<div xmlns:th="http://www.thymeleaf.org">
+
+<!-- ── flash messages ─────────────────────────────────────────────── -->
+<th:block th:fragment="flash">
+  <div th:if="${successMessage}" role="status"
+       class="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3
+              text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+    <span th:replace="~{fragments/icons :: icon('check','h-5 w-5 shrink-0')}"></span>
+    <span th:text="${successMessage}">Saved</span>
+  </div>
+  <div th:if="${errorMessage}" role="alert"
+       class="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3
+              text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+    <span th:replace="~{fragments/icons :: icon('alert','h-5 w-5 shrink-0')}"></span>
+    <span th:text="${errorMessage}">Something went wrong</span>
+  </div>
+</th:block>
+
+<!-- ── page header: title, one-line description, optional action slot ── -->
+<th:block th:fragment="header(title, subtitle, actions)">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+          th:text="${title}">Title</h1>
+      <p class="mt-1 text-sm muted" th:if="${subtitle}" th:text="${subtitle}">Subtitle</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2" th:replace="${actions}"></div>
+  </div>
+</th:block>
+
+<!-- ── pagination ─────────────────────────────────────────────────────
+     `extra` is a pre-escaped query fragment ending in '&' (or ''), so the
+     current filters survive a page change.                              -->
+<th:block th:fragment="pager(page, window, path, extra)">
+  <div th:if="${page.totalElements > 0}"
+       class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3
+              text-sm dark:border-slate-800">
+    <p class="muted tabular">
+      Showing
+      <span class="font-medium text-slate-700 dark:text-slate-200"
+            th:text="${page.number * page.size + 1}">1</span>–<span
+            class="font-medium text-slate-700 dark:text-slate-200"
+            th:text="${page.number * page.size + page.numberOfElements}">10</span>
+      of <span class="font-medium text-slate-700 dark:text-slate-200"
+               th:text="${page.totalElements}">50</span>
+    </p>
+
+    <nav class="flex items-center gap-1" th:if="${page.totalPages > 1}" aria-label="Pagination">
+      <a class="btn-secondary btn-sm" th:classappend="${page.first} ? 'pointer-events-none opacity-40'"
+         th:href="@{|${path}?${extra}page=${page.number - 1}&size=${page.size}|}"
+         aria-label="Previous page">
+        <span th:replace="~{fragments/icons :: icon('chevron-left','h-4 w-4')}"></span>
+      </a>
+      <a th:each="i : ${window}"
+         th:href="@{|${path}?${extra}page=${i}&size=${page.size}|}"
+         class="btn-sm inline-flex h-8 min-w-8 items-center justify-center rounded-lg border text-xs
+                font-medium tabular"
+         th:classappend="${i == page.number}
+             ? 'border-brand-600 bg-brand-600 text-white'
+             : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'"
+         th:text="${i + 1}">1</a>
+      <a class="btn-secondary btn-sm" th:classappend="${page.last} ? 'pointer-events-none opacity-40'"
+         th:href="@{|${path}?${extra}page=${page.number + 1}&size=${page.size}|}"
+         aria-label="Next page">
+        <span th:replace="~{fragments/icons :: icon('chevron-right','h-4 w-4')}"></span>
+      </a>
+    </nav>
+  </div>
+</th:block>
+
+<!-- ── empty state ────────────────────────────────────────────────── -->
+<th:block th:fragment="empty(icon, title, message)">
+  <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
+    <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400
+                 dark:bg-slate-800 dark:text-slate-500">
+      <span th:replace="~{fragments/icons :: icon(${icon},'h-6 w-6')}"></span>
+    </span>
+    <p class="text-sm font-medium text-slate-900 dark:text-slate-100" th:text="${title}">Nothing here</p>
+    <p class="mt-1 max-w-sm text-sm muted" th:text="${message}">Try a different search.</p>
+  </div>
+</th:block>
+
+<!-- ── search box (GET form) ──────────────────────────────────────── -->
+<th:block th:fragment="search(path, q, placeholder)">
+  <form th:action="@{${path}}" method="get" class="relative w-full sm:w-72">
+    <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400">
+      <span th:replace="~{fragments/icons :: icon('search','h-4 w-4')}"></span>
+    </span>
+    <input type="search" name="q" th:value="${q}" th:placeholder="${placeholder}"
+           class="input pl-9" aria-label="Search">
+  </form>
+</th:block>
+
+<!-- ── validation summary for a form ──────────────────────────────── -->
+<th:block th:fragment="errors(form)">
+  <div th:if="${#fields.hasGlobalErrors()}" role="alert"
+       class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800
+              dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</p>
+  </div>
+</th:block>
+
+</div>

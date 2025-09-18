@@ -1,0 +1,67 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Live tracking · Fleet Management</title></head>
+<body>
+<section>
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Live tracking</h1>
+      <p class="mt-1 text-sm muted">
+        Latest reported position per vehicle. Refreshes every 30 seconds —
+        last updated <span data-live-stamp class="tabular">just now</span>.
+      </p>
+    </div>
+    <a class="btn-secondary" th:href="@{/gps/history}">
+      <span th:replace="~{fragments/icons :: icon('clock','h-4 w-4')}"></span> Route history</a>
+  </div>
+
+  <div th:if="${#lists.isEmpty(positions)}" class="card">
+    <div th:replace="~{fragments/ui :: empty('map','No positions reported','Vehicle trackers post to POST /api/v1/gps. Nothing has been received yet.')}"></div>
+  </div>
+
+  <div th:unless="${#lists.isEmpty(positions)}" class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+    <div class="card card-pad xl:col-span-2">
+      <div class="aspect-square w-full sm:aspect-[4/3]"
+           data-track-map data-mode="markers"
+           th:data-live-url="@{/gps/live.json}"
+           th:data-points="${positionsJson}">
+      </div>
+      <p class="mt-3 text-xs muted">
+        Positions are plotted on a scaled grid, not a street map — open a vehicle below for a
+        map link.
+      </p>
+    </div>
+
+    <div class="card overflow-hidden">
+      <h2 class="card-title px-5 pt-5 sm:px-6">Vehicles reporting</h2>
+      <ul class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+        <li th:each="p : ${positions}" class="px-5 py-3 sm:px-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <a class="block truncate text-sm font-medium text-brand-600 hover:underline dark:text-brand-400"
+                 th:href="@{/vehicles/{id}(id=${p.vehicle.id})}"
+                 th:text="${p.vehicle.registrationNumber}">WP NA-1234</a>
+              <p class="mt-0.5 font-mono text-xs muted"
+                 th:text="${#numbers.formatDecimal(p.latitude,1,7)} + ', ' + ${#numbers.formatDecimal(p.longitude,1,7)}">
+                6.92, 79.86</p>
+              <p class="mt-0.5 text-xs muted tabular"
+                 th:text="${#temporals.format(p.recordedAt, 'd MMM, HH:mm')}">1 Jan, 10:00</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="badge-blue tabular"
+                    th:text="${p.speedKph != null} ? ${#numbers.formatDecimal(p.speedKph,1,0)} + ' km/h' : '—'">0 km/h</span>
+              <a class="mt-1.5 block text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
+                 rel="noopener noreferrer" target="_blank"
+                 th:href="'https://www.openstreetmap.org/?mlat=' + ${p.latitude} + '&amp;mlon=' + ${p.longitude} + '#map=15/' + ${p.latitude} + '/' + ${p.longitude}">
+                Open map</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script th:src="@{/js/track-map.js}" defer></script>
+</section>
+</body>
+</html>

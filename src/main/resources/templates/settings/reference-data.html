@@ -1,0 +1,104 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Categories &amp; brands · Fleet Management</title></head>
+<body>
+<section>
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+      Categories &amp; brands</h1>
+    <p class="mt-1 text-sm muted">Reference lists shared by vehicles and accessories.</p>
+  </div>
+
+  <nav class="mb-5" th:replace="~{settings/tabs :: tabs('reference')}"></nav>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+    <div class="card overflow-hidden">
+      <h2 class="card-title px-5 pt-5 sm:px-6">Categories</h2>
+      <form th:action="@{/settings/categories}" th:object="${categoryForm}" method="post"
+            class="flex flex-wrap items-end gap-2 px-5 pt-4 sm:px-6">
+        <div class="min-w-40 flex-1">
+          <label class="label" for="cat-name">Add a category</label>
+          <input class="input" id="cat-name" th:field="*{name}" required placeholder="Bus">
+        </div>
+        <div class="min-w-40 flex-1">
+          <label class="label" for="cat-desc">Description</label>
+          <input class="input" id="cat-desc" th:field="*{description}">
+        </div>
+        <button class="btn-primary" type="submit">
+          <span th:replace="~{fragments/icons :: icon('plus','h-4 w-4')}"></span> Add</button>
+      </form>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Description</th>
+            <th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <tr th:each="c : ${categories}">
+              <td class="font-medium text-slate-900 dark:text-slate-100" th:text="${c.name}">Bus</td>
+              <td class="muted" th:text="${c.description} ?: '—'">—</td>
+              <td><span th:classappend="${c.status.name() == 'ACTIVE'} ? 'badge-green' : 'badge-slate'"
+                        th:text="${#strings.capitalize(#strings.toLowerCase(c.status.name()))}">Active</span></td>
+              <td class="text-right">
+                <form method="post" th:action="@{/settings/categories/{id}/delete(id=${c.id})}"
+                      th:data-confirm="'Remove ' + ${c.name} + '?'">
+                  <button class="btn-ghost btn-sm p-1.5 text-rose-600 dark:text-rose-400" type="submit"
+                          aria-label="Remove">
+                    <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span></button>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(categories)}">
+              <td colspan="4" class="py-8 text-center muted">No categories yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card overflow-hidden">
+      <h2 class="card-title px-5 pt-5 sm:px-6">Brands</h2>
+      <form th:action="@{/settings/brands}" th:object="${brandForm}" method="post"
+            class="flex flex-wrap items-end gap-2 px-5 pt-4 sm:px-6">
+        <div class="min-w-40 flex-1">
+          <label class="label" for="brand-name">Add a brand</label>
+          <input class="input" id="brand-name" th:field="*{name}" required placeholder="Bosch">
+        </div>
+        <div class="min-w-40 flex-1">
+          <label class="label" for="brand-desc">Description</label>
+          <input class="input" id="brand-desc" th:field="*{description}">
+        </div>
+        <button class="btn-primary" type="submit">
+          <span th:replace="~{fragments/icons :: icon('plus','h-4 w-4')}"></span> Add</button>
+      </form>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Description</th>
+            <th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <tr th:each="b : ${brands}">
+              <td class="font-medium text-slate-900 dark:text-slate-100" th:text="${b.name}">Bosch</td>
+              <td class="muted" th:text="${b.description} ?: '—'">—</td>
+              <td><span th:classappend="${b.status.name() == 'ACTIVE'} ? 'badge-green' : 'badge-slate'"
+                        th:text="${#strings.capitalize(#strings.toLowerCase(b.status.name()))}">Active</span></td>
+              <td class="text-right">
+                <form method="post" th:action="@{/settings/brands/{id}/delete(id=${b.id})}"
+                      th:data-confirm="'Remove ' + ${b.name} + '?'">
+                  <button class="btn-ghost btn-sm p-1.5 text-rose-600 dark:text-rose-400" type="submit"
+                          aria-label="Remove">
+                    <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span></button>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(brands)}">
+              <td colspan="4" class="py-8 text-center muted">No brands yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

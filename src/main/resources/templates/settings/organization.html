@@ -1,0 +1,60 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Settings · Fleet Management</title></head>
+<body>
+<section>
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Settings</h1>
+    <p class="mt-1 text-sm muted">Company details, reference data and your account.</p>
+  </div>
+
+  <nav class="mb-5 flex flex-wrap gap-2" th:replace="~{settings/tabs :: tabs('company')}"></nav>
+
+  <form th:action="@{/settings/organization}" th:object="${form}" method="post" class="space-y-4">
+    <input type="hidden" th:field="*{id}">
+    <div th:replace="~{fragments/ui :: errors('form')}"></div>
+
+    <div class="card card-pad">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <label class="label" for="code">Code *</label>
+          <input class="input" th:classappend="${#fields.hasErrors('code')} ? 'input-error'"
+                 id="code" th:field="*{code}" required>
+          <p class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">Error</p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="name">Company name *</label>
+          <input class="input" th:classappend="${#fields.hasErrors('name')} ? 'input-error'"
+                 id="name" th:field="*{name}" required>
+          <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</p>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="label" for="address">Address</label>
+          <input class="input" id="address" th:field="*{address}">
+        </div>
+        <div>
+          <label class="label" for="email">Email</label>
+          <input class="input" th:classappend="${#fields.hasErrors('email')} ? 'input-error'"
+                 id="email" th:field="*{email}" type="email">
+          <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+        </div>
+        <div><label class="label" for="telephone">Telephone</label>
+          <input class="input" id="telephone" th:field="*{telephone}"></div>
+        <div><label class="label" for="telephone2">Alternate telephone</label>
+          <input class="input" id="telephone2" th:field="*{telephone2}"></div>
+        <div><label class="label" for="fax">Fax</label>
+          <input class="input" id="fax" th:field="*{fax}"></div>
+        <div><label class="label" for="website">Website</label>
+          <input class="input" id="website" th:field="*{website}"></div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="label" for="comment">Notes</label>
+          <textarea class="input" id="comment" th:field="*{comment}" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end"><button class="btn-primary" type="submit">Save details</button></div>
+  </form>
+</section>
+</body>
+</html>

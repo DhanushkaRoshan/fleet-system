@@ -1,0 +1,56 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Vendors · Fleet Management</title></head>
+<body>
+<section th:with="extra=${(q != null and !q.isEmpty()) ? ('q=' + #uris.escapeQueryParam(q) + '&amp;') : ''}">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Vendors</h1>
+      <p class="mt-1 text-sm muted">Suppliers, garages and insurers you buy from.</p>
+    </div>
+    <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div th:replace="~{fragments/ui :: search('/vendors', ${q}, 'Name, email, phone…')}"></div>
+      <a class="btn-primary" th:href="@{/vendors/new}">
+        <span th:replace="~{fragments/icons :: icon('plus','h-4 w-4')}"></span> Add vendor</a>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div th:if="${page.isEmpty()}"
+         th:replace="~{fragments/ui :: empty('store','No vendors found','Add the suppliers you buy parts, fuel and services from.')}"></div>
+    <div class="overflow-x-auto" th:unless="${page.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">Vendor</th><th scope="col">Contact</th><th scope="col">Address</th>
+          <th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${page.content}">
+            <td>
+              <span class="block font-medium text-slate-900 dark:text-slate-100" th:text="${v.name}">Name</span>
+              <a th:if="${v.website}" class="block truncate text-xs text-brand-600 hover:underline dark:text-brand-400"
+                 th:href="${v.website}" th:text="${v.website}" rel="noopener noreferrer" target="_blank">site</a>
+            </td>
+            <td>
+              <span class="block text-sm" th:text="${v.telephone} ?: '—'">—</span>
+              <span class="block truncate text-xs muted" th:text="${v.email} ?: ''"></span>
+            </td>
+            <td class="max-w-xs truncate muted" th:text="${v.address} ?: '—'">—</td>
+            <td><span th:classappend="${v.status.name() == 'ACTIVE'} ? 'badge-green' : 'badge-slate'"
+                      th:text="${#strings.capitalize(#strings.toLowerCase(v.status.name()))}">Active</span></td>
+            <td class="text-right whitespace-nowrap">
+              <a class="btn-ghost btn-sm p-1.5" th:href="@{/vendors/{id}/edit(id=${v.id})}" aria-label="Edit">
+                <span th:replace="~{fragments/icons :: icon('pencil','h-4 w-4')}"></span></a>
+              <form class="inline" method="post" th:action="@{/vendors/{id}/delete(id=${v.id})}"
+                    th:data-confirm="'Remove ' + ${v.name} + '?'">
+                <button class="btn-ghost btn-sm p-1.5 text-rose-600 dark:text-rose-400" type="submit" aria-label="Remove">
+                  <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span></button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div th:replace="~{fragments/ui :: pager(${page}, ${pageWindow}, '/vendors', ${extra})}"></div>
+  </div>
+</section>
+</body>
+</html>

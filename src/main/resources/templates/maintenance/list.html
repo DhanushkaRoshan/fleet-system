@@ -1,0 +1,94 @@
+<!doctype html>
+<html th:replace="~{layout :: page(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Maintenance · Fleet Management</title></head>
+<body>
+<section th:with="extra=${((q != null and !q.isEmpty()) ? ('q=' + #uris.escapeQueryParam(q) + '&amp;') : '')
+                        + ((type != null) ? ('type=' + type.name() + '&amp;') : '')
+                        + ((from != null) ? ('from=' + from + '&amp;') : '')
+                        + ((to != null) ? ('to=' + to + '&amp;') : '')}">
+
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Maintenance</h1>
+      <p class="mt-1 text-sm muted">Every cost booked against a vehicle — fuel, servicing, repairs, renewals.</p>
+    </div>
+    <a class="btn-primary" th:href="@{/maintenance/new}">
+      <span th:replace="~{fragments/icons :: icon('plus','h-4 w-4')}"></span> Log a cost</a>
+  </div>
+
+  <form th:action="@{/maintenance}" method="get" class="card card-pad mb-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="lg:col-span-2">
+        <label class="label" for="q">Search</label>
+        <input class="input" id="q" name="q" type="search" th:value="${q}"
+               placeholder="Registration, description, invoice…">
+      </div>
+      <div>
+        <label class="label" for="type">Type</label>
+        <select class="input" id="type" name="type">
+          <option value="">All types</option>
+          <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"
+                  th:selected="${type != null and type.name() == t.name()}">Fuel</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="from">From</label>
+        <input class="input" id="from" name="from" type="date" th:value="${from}">
+      </div>
+      <div>
+        <label class="label" for="to">To</label>
+        <input class="input" id="to" name="to" type="date" th:value="${to}">
+      </div>
+    </div>
+    <div class="mt-4 flex items-center justify-end gap-2">
+      <a class="btn-secondary" th:href="@{/maintenance}">Clear</a>
+      <button class="btn-primary" type="submit">Apply filters</button>
+    </div>
+  </form>
+
+  <div class="card overflow-hidden">
+    <div th:if="${page.isEmpty()}"
+         th:replace="~{fragments/ui :: empty('cog','No records found','Nothing matches these filters. Widen the date range, or log a new cost.')}"></div>
+    <div class="overflow-x-auto" th:unless="${page.isEmpty()}">
+      <table class="table">
+        <thead><tr>
+          <th scope="col">Date</th><th scope="col">Vehicle</th><th scope="col">Type</th>
+          <th scope="col">Description</th><th scope="col" class="text-right">Qty</th>
+          <th scope="col" class="text-right">Unit</th><th scope="col" class="text-right">Total</th>
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="m : ${page.content}">
+            <td class="tabular whitespace-nowrap" th:text="${#temporals.format(m.performedOn,'d MMM yyyy')}">1 Jan</td>
+            <td>
+              <a class="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                 th:href="@{/vehicles/{id}(id=${m.vehicle.id})}"
+                 th:text="${m.vehicle.registrationNumber}">WP NA-1234</a>
+            </td>
+            <td><span class="badge-blue" th:text="${m.type.label}">Fuel</span></td>
+            <td class="max-w-xs">
+              <span class="block truncate" th:text="${m.description} ?: '—'">—</span>
+              <span class="block font-mono text-xs muted" th:text="${m.referenceNumber} ?: ''"></span>
+            </td>
+            <td class="text-right tabular" th:text="${#numbers.formatDecimal(m.quantity,1,'COMMA',2,'POINT')}">1</td>
+            <td class="text-right tabular" th:text="${#numbers.formatDecimal(m.unitPrice,1,'COMMA',2,'POINT')}">0</td>
+            <td class="text-right tabular font-medium"
+                th:text="'Rs ' + ${#numbers.formatDecimal(m.totalPrice,1,'COMMA',2,'POINT')}">0</td>
+            <td class="text-right whitespace-nowrap">
+              <a class="btn-ghost btn-sm p-1.5" th:href="@{/maintenance/{id}/edit(id=${m.id})}" aria-label="Edit">
+                <span th:replace="~{fragments/icons :: icon('pencil','h-4 w-4')}"></span></a>
+              <form class="inline" method="post" th:action="@{/maintenance/{id}/delete(id=${m.id})}"
+                    data-confirm="Remove this record?">
+                <button class="btn-ghost btn-sm p-1.5 text-rose-600 dark:text-rose-400" type="submit" aria-label="Remove">
+                  <span th:replace="~{fragments/icons :: icon('trash','h-4 w-4')}"></span></button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div th:replace="~{fragments/ui :: pager(${page}, ${pageWindow}, '/maintenance', ${extra})}"></div>
+  </div>
+</section>
+</body>
+</html>

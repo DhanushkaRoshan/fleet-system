@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" th:fragment="page(pageTitle, content)"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:replace="${pageTitle}">Fleet Management</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="icon" th:href="@{/images/favicon.svg}" type="image/svg+xml">
+  <!-- Applied before first paint so a dark-mode reload does not flash white. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('fleet-theme');
+        var dark = saved ? saved === 'dark'
+                         : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) { /* private mode: fall back to light */ }
+    })();
+  </script>
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body class="min-h-screen">
+
+<!-- Backdrop for the mobile drawer -->
+<div id="sidebar-backdrop" hidden
+     class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-[2px] lg:hidden"></div>
+
+<!-- ───────────────────────────── sidebar ───────────────────────────── -->
+<aside id="sidebar"
+       class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900
+              transition-transform duration-200 lg:translate-x-0 dark:bg-slate-900 dark:border-r
+              dark:border-slate-800">
+
+  <div class="flex h-16 shrink-0 items-center gap-2.5 px-5">
+    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
+      <span th:replace="~{fragments/icons :: icon('truck','h-5 w-5')}"></span>
+    </span>
+    <span class="truncate">
+      <span class="block text-sm font-semibold text-white">Fleet</span>
+      <span class="block truncate text-[11px] text-slate-400" th:text="${organizationName}">Company</span>
+    </span>
+    <button type="button" data-sidebar-close
+            class="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
+            aria-label="Close navigation">
+      <span th:replace="~{fragments/icons :: icon('x','h-5 w-5')}"></span>
+    </button>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Main">
+    <a th:href="@{/}" class="nav-link" th:classappend="${active == 'dashboard'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('dashboard','h-[18px] w-[18px] shrink-0')}"></span>
+      Dashboard
+    </a>
+
+    <p class="nav-section">Fleet</p>
+    <a th:href="@{/vehicles}" class="nav-link" th:classappend="${active == 'vehicles'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('truck','h-[18px] w-[18px] shrink-0')}"></span>
+      Vehicles
+    </a>
+    <a th:href="@{/employees}" class="nav-link" th:classappend="${active == 'employees'} ? 'nav-link-active'"
+       sec:authorize="hasAnyRole('SUPER_ADMIN','ADMIN','MANAGER')">
+      <span th:replace="~{fragments/icons :: icon('users','h-[18px] w-[18px] shrink-0')}"></span>
+      Employees
+    </a>
+    <a th:href="@{/schedules}" class="nav-link" th:classappend="${active == 'schedules'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('calendar','h-[18px] w-[18px] shrink-0')}"></span>
+      Schedules
+    </a>
+    <a th:href="@{/vehicle-logs}" class="nav-link" th:classappend="${active == 'logs'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('clipboard','h-[18px] w-[18px] shrink-0')}"></span>
+      Vehicle logs
+    </a>
+
+    <p class="nav-section">Costs</p>
+    <a th:href="@{/maintenance}" class="nav-link" th:classappend="${active == 'maintenance'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('cog','h-[18px] w-[18px] shrink-0')}"></span>
+      Maintenance
+    </a>
+    <a th:href="@{/fuel-types}" class="nav-link" th:classappend="${active == 'fuel'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('fuel','h-[18px] w-[18px] shrink-0')}"></span>
+      Fuel types
+    </a>
+    <a th:href="@{/accessories}" class="nav-link" th:classappend="${active == 'accessories'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('package','h-[18px] w-[18px] shrink-0')}"></span>
+      Accessories
+    </a>
+    <a th:href="@{/vendors}" class="nav-link" th:classappend="${active == 'vendors'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('store','h-[18px] w-[18px] shrink-0')}"></span>
+      Vendors
+    </a>
+
+    <p class="nav-section">Insight</p>
+    <a th:href="@{/gps}" class="nav-link" th:classappend="${active == 'gps'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('map','h-[18px] w-[18px] shrink-0')}"></span>
+      Live tracking
+    </a>
+    <a th:href="@{/reports}" class="nav-link" th:classappend="${active == 'reports'} ? 'nav-link-active'">
+      <span th:replace="~{fragments/icons :: icon('chart','h-[18px] w-[18px] shrink-0')}"></span>
+      Reports
+    </a>
+
+    <th:block sec:authorize="hasAnyRole('SUPER_ADMIN','ADMIN')">
+      <p class="nav-section">Administration</p>
+      <a th:href="@{/settings}" class="nav-link" th:classappend="${active == 'settings'} ? 'nav-link-active'">
+        <span th:replace="~{fragments/icons :: icon('cog','h-[18px] w-[18px] shrink-0')}"></span>
+        Settings
+      </a>
+    </th:block>
+  </nav>
+
+  <div class="border-t border-white/10 p-3">
+    <div class="flex items-center gap-3 rounded-lg px-2 py-2">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600
+                   text-xs font-semibold text-white"
+            th:text="${currentUser != null and #strings.length(currentUser.displayName) > 0}
+                     ? ${#strings.substring(currentUser.displayName,0,1)} : 'U'">U</span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-sm font-medium text-white"
+              th:text="${currentUser != null} ? ${currentUser.displayName} : 'User'">User</span>
+        <span class="block truncate text-[11px] text-slate-400"
+              th:text="${currentUser != null} ? ${currentUser.username} : ''">EMP001</span>
+      </span>
+      <form th:action="@{/logout}" method="post" class="shrink-0">
+        <button type="submit" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                title="Sign out" aria-label="Sign out">
+          <span th:replace="~{fragments/icons :: icon('logout','h-[18px] w-[18px]')}"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>
+
+<!-- ───────────────────────────── main ───────────────────────────── -->
+<div class="lg:pl-64">
+
+  <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/85
+                 px-4 backdrop-blur sm:px-6 dark:border-slate-800 dark:bg-slate-900/85">
+    <button type="button" data-sidebar-open
+            class="btn-ghost -ml-1 p-2 lg:hidden" aria-label="Open navigation">
+      <span th:replace="~{fragments/icons :: icon('menu','h-5 w-5')}"></span>
+    </button>
+
+    <span class="truncate text-sm font-semibold text-slate-900 dark:text-slate-100"
+          th:text="${organizationName}">Company</span>
+
+    <div class="ml-auto flex items-center gap-1">
+      <button type="button" data-theme-toggle class="btn-ghost p-2" aria-label="Switch colour theme">
+        <span class="hidden dark:inline" th:replace="~{fragments/icons :: icon('sun','h-5 w-5')}"></span>
+        <span class="dark:hidden" th:replace="~{fragments/icons :: icon('moon','h-5 w-5')}"></span>
+      </button>
+      <a th:href="@{/settings/password}" class="btn-ghost p-2" title="Your account" aria-label="Your account">
+        <span th:replace="~{fragments/icons :: icon('shield','h-5 w-5')}"></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="px-4 py-6 sm:px-6 lg:px-8">
+    <div th:replace="~{fragments/ui :: flash}"></div>
+    <div th:replace="${content}">Page content</div>
+  </main>
+</div>
+
+</body>
+</html>
