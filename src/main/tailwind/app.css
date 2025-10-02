@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/* Templates live outside this file's folder, so point the scanner at them. */
+@source "../resources/templates";
+@source "../resources/static/js";
+
+/* Theme is chosen by the user and stored in localStorage; the toggle puts .dark on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-50:  #eef4ff;
+  --color-brand-100: #dbe6ff;
+  --color-brand-200: #bfd3ff;
+  --color-brand-300: #93b4ff;
+  --color-brand-400: #6089ff;
+  --color-brand-500: #3b62f6;
+  --color-brand-600: #2542eb;
+  --color-brand-700: #1d33d8;
+  --color-brand-800: #1e2daf;
+  --color-brand-900: #1e2c8a;
+  --color-brand-950: #171d54;
+
+  --font-sans: "Inter var", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-200;
+  }
+
+  /* Numeric columns line up when digits share a width. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+/* Base utilities that the component classes below build on. Tailwind v4 only lets
+   @apply reference real utilities, so these two are declared with @utility. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium
+         transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+}
+
+@layer components {
+  /* ---- surfaces ---- */
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+  }
+
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+
+  .card-title {
+    @apply text-sm font-semibold text-slate-900 dark:text-slate-100;
+  }
+
+  .muted {
+    @apply text-slate-500 dark:text-slate-400;
+  }
+
+  /* ---- buttons ---- */
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
+  }
+
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50
+           dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+  }
+
+  .btn-danger {
+    @apply btn border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100
+           dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70;
+  }
+
+  .btn-ghost {
+    @apply btn text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800;
+  }
+
+  .btn-sm {
+    @apply px-2.5 py-1.5 text-xs;
+  }
+
+  /* ---- forms ---- */
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+  }
+
+  .input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900
+           shadow-sm placeholder:text-slate-400
+           focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 focus:outline-none
+           dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500;
+  }
+
+  .input-error {
+    @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/25;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400;
+  }
+
+  .help {
+    @apply mt-1.5 text-xs text-slate-500 dark:text-slate-400;
+  }
+
+  .fieldset-title {
+    @apply mb-4 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wide text-slate-500
+           uppercase dark:border-slate-800 dark:text-slate-400;
+  }
+
+  /* ---- tables ---- */
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .table thead th {
+    @apply border-b border-slate-200 px-4 py-3 text-left text-xs font-semibold tracking-wide
+           text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400;
+  }
+
+  .table tbody td {
+    @apply border-b border-slate-100 px-4 py-3 align-middle dark:border-slate-800/70;
+  }
+
+  .table tbody tr:hover {
+    @apply bg-slate-50 dark:bg-slate-800/40;
+  }
+
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* ---- badges ---- */
+  .badge-green  { @apply badge bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300; }
+  .badge-amber  { @apply badge bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300; }
+  .badge-rose   { @apply badge bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300; }
+  .badge-blue   { @apply badge bg-brand-100 text-brand-800 dark:bg-brand-950/70 dark:text-brand-300; }
+  .badge-slate  { @apply badge bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300; }
+
+  /* ---- navigation ---- */
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300
+           transition-colors hover:bg-white/10 hover:text-white;
+  }
+
+  .nav-link-active {
+    @apply bg-brand-600 text-white shadow-sm hover:bg-brand-600 hover:text-white;
+  }
+
+  .nav-section {
+    @apply px-3 pt-5 pb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase;
+  }
+}
+
+@layer components {
+  /* ---- GPS track plot (see static/js/track-map.js) ---- */
+  .track-grid  { @apply stroke-slate-200 dark:stroke-slate-800; stroke-width: 1.5; }
+  .track-path  { @apply fill-none stroke-brand-500; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+  .track-dot   { @apply fill-brand-600; }
+  .track-halo  { @apply fill-brand-500/20; }
+  .track-start { @apply fill-emerald-500; }
+  .track-end   { @apply fill-rose-500; }
+  .track-label {
+    @apply fill-slate-600 dark:fill-slate-300;
+    font-size: 26px; font-weight: 600; text-anchor: middle;
+  }
+  .track-marker:hover .track-halo { @apply fill-brand-500/40; }
+}
