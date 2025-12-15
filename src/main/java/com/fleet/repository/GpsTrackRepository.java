@@ -13,10 +13,6 @@ public interface GpsTrackRepository extends JpaRepository<GpsTrack, Long> {
 
     Optional<GpsTrack> findFirstByVehicleIdOrderByRecordedAtDesc(Long vehicleId);
 
-    /**
-     * Fetches the vehicle eagerly: open-in-view is off, so a proxy left here would blow up
-     * when the controller serialises the row after the transaction has closed.
-     */
     @Query("""
             select g from GpsTrack g join fetch g.vehicle
             where g.vehicle.id = :vehicleId and g.recordedAt between :from and :to
@@ -26,10 +22,6 @@ public interface GpsTrackRepository extends JpaRepository<GpsTrack, Long> {
                                @Param("from") Instant from,
                                @Param("to") Instant to);
 
-    /**
-     * Latest fix per vehicle, for the live map. The subquery picks the newest
-     * {@code recorded_at} per vehicle and the outer query fetches that row.
-     */
     @Query("""
             select g from GpsTrack g join fetch g.vehicle v
             where g.recordedAt = (

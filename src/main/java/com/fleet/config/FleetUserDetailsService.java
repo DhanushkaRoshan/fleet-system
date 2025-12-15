@@ -8,7 +8,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Resolves a login name (the employee number) to an active employee account. */
 @Service
 public class FleetUserDetailsService implements UserDetailsService {
 

@@ -6,7 +6,6 @@ import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Binds the HTML date/datetime-local input formats used across the forms. */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 

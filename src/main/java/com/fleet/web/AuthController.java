@@ -44,7 +44,6 @@ public class AuthController {
             return "auth/forgot-password";
         }
         passwordResetService.requestReset(form.getIdentifier().trim(), baseUrl(request));
-        // Deliberately the same message whether or not the account exists.
         flash.addFlashAttribute("successMessage",
                 "If that account exists and has an email address on file, a reset link is on its way.");
         return "redirect:/login";

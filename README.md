@@ -1,8 +1,5 @@
 # Fleet Management System
 
-A rewrite of a 2016 servlet/JSP application as a **Java 17 / Spring Boot 3.5** web app, with
-MySQL running in Docker and a server-rendered Thymeleaf + Tailwind interface.
-
 Vehicles, drivers, trip scheduling, fuel and maintenance costs, accessories and vendors, GPS
 tracking, PDF reporting, and a small JSON API for a driver mobile client.
 
@@ -23,7 +20,7 @@ docker compose --profile full up -d --build
 
 Then open <http://localhost:8080>.
 
-Flyway creates the schema and loads demo data on first start — twelve vehicles, twelve staff,
+The schema and demo data are loaded on first start — twelve vehicles, twelve staff,
 a year of maintenance history, trip schedules and GPS tracks. Seed dates are relative to the
 current date, so the dashboard always has a meaningful 12-month window.
 
@@ -56,8 +53,7 @@ password `fleet`.
 | Rebuild the stylesheet     | `./tools/build-css.sh` (`--watch` to keep watching) |
 | Reset the database         | `docker compose down -v && docker compose up -d mysql` |
 
-Integration tests (`*IT`) start a real MySQL 8.4 with Testcontainers and are skipped
-automatically when Docker is not available, so `mvn test` passes without it.
+Integration tests (`*IT`) start a real MySQL 8.4 with Testcontainers and are skipped when Docker is not available.
 
 **Requires Java 17.** If your default JDK is newer:
 `JAVA_HOME=$(/usr/libexec/java_home -v 17) mvn verify`
@@ -110,12 +106,8 @@ is loaded, so every page works offline.
   `updated_at` / `updated_by`; `ActivityLogService` records a readable trail visible at
   *Settings → Activity log*.
 - **`open-in-view` is off.** Lazy associations must be fetched inside the service transaction
-  — with a `join fetch`, or by initialising a page's collections in a second query (see
-  `ScheduleRepository.fetchAssignments`). Miss this and a template dies half-rendered, which
-  still returns HTTP 200, so check page *content*, not just the status code.
-- **The app runs in UTC**, pinned in `FleetApplication`. The MySQL driver otherwise shifts
-  `LocalDateTime` by the JVM offset, so a trip booked for 06:00 would be stored as 11:00 and
-  disagree with rows the Flyway seed inserts as plain SQL.
+  with a `join fetch` or a follow-up query.
+- **The app runs in UTC**, pinned in `FleetApplication`.
 - **Money** is `BigDecimal`/`DECIMAL`, dates are `LocalDate`/`LocalDateTime`, and true
   timestamps are `Instant`. `Maintenance.recalculateTotal()` keeps `total_price` consistent on
   every write so report queries can sum the column directly.
@@ -165,28 +157,6 @@ Everything has a working default; override with environment variables.
 | `MAIL_HOST` / `MAIL_PORT`    | `localhost` / `1025`    | SMTP server for password resets           |
 | `GOOGLE_MAPS_API_KEY`        | *(empty)*               | Optional; the GPS pages work without it   |
 
-`hibernate.ddl-auto` is `validate` — Flyway owns the schema. Add a migration under
+`hibernate.ddl-auto` is `validate`. Add a migration under
 `src/main/resources/db/migration`; never edit one that has already been applied.
 
----
-
-## What changed from the 2016 version
-
-The original is preserved at `../fleet-management/Source Code`.
-
-| Then                                                | Now                                                        |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| Servlets + JSP scriptlets, Tomcat 8, Java 8          | Spring Boot 3.5, embedded Tomcat, Java 17                  |
-| Hibernate 4, a new `SessionFactory` **per query**    | Spring Data JPA, one pooled `SessionFactory` (HikariCP)    |
-| `hbm2ddl.auto=create` — schema dropped on every call | Flyway migrations, `ddl-auto=validate`                     |
-| Unsalted MD5 passwords, session checks in every JSP  | BCrypt, Spring Security filter chains, role-based rules    |
-| Prices and dates in `VARCHAR(45)`                    | `DECIMAL`, `DATE`, `DATETIME`                              |
-| App-generated timestamp primary keys                 | `AUTO_INCREMENT` surrogate keys                            |
-| Category encoded in a `COMMENT` column               | A real `type` column with an enum                          |
-| `<tr>` markup concatenated in Java                   | Thymeleaf templates                                        |
-| Errors swallowed by `System.out.println(e)`          | Typed exceptions, field-level validation, logging          |
-| Hardcoded `C:/xampp` paths and an inline Maps key    | Environment configuration                                  |
-| One JUnit test needing a live database               | 30 unit + 14 Testcontainers integration tests              |
-
-Misspelled tables and columns were corrected along the way (`catogory`, `fule`, `maintaince`,
-`shedule`, `DISCRIPTION`, `LONGETIUDE`, `EXPITE_DATE`, `CHASI_NUM`).

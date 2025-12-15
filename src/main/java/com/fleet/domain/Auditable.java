@@ -12,10 +12,6 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-/**
- * Audit columns populated by Spring Data auditing. The legacy app set INSERT_USER_ID
- * and INSERT_DATE_TIME by hand in each servlet, and often forgot to.
- */
 @Getter
 @Setter
 @MappedSuperclass

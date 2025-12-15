@@ -88,7 +88,6 @@ public class EmployeeService {
         employee.setDescription(form.getDescription());
         employee.setStatus(form.isActive() ? RecordStatus.ACTIVE : RecordStatus.INACTIVE);
 
-        // A blank password field on an edit means "leave the existing password alone".
         if (form.getPassword() != null && !form.getPassword().isBlank()) {
             employee.setPasswordHash(passwordEncoder.encode(form.getPassword()));
         }

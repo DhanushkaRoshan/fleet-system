@@ -22,11 +22,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Component;
 
-/**
- * Renders the spend report as a PDF with OpenPDF. The legacy version streamed iText 5
- * straight from a servlet; here the bytes are built in memory and handed to the
- * controller, which keeps the generation testable.
- */
 @Component
 public class PdfReportWriter {
 

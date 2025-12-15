@@ -26,7 +26,6 @@ public class FuelTypeForm {
     @PositiveOrZero(message = "Unit price cannot be negative")
     private BigDecimal unitPrice = BigDecimal.ZERO;
 
-    /** Date the (possibly new) price takes effect; recorded in the price history. */
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate effectiveFrom = LocalDate.now();
 

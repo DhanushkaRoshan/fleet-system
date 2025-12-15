@@ -68,7 +68,6 @@ public class EmployeeForm {
     @NotNull(message = "Role is required")
     private UserRole role = UserRole.DRIVER;
 
-    /** Only set when creating an account or deliberately resetting the password. */
     @Size(min = 8, max = 72, message = "Password must be at least 8 characters")
     private String password;
 

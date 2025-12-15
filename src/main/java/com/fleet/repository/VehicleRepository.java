@@ -15,10 +15,6 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     Optional<Vehicle> findByRegistrationNumberIgnoreCase(String registrationNumber);
 
-    /**
-     * Detail view load. open-in-view is off, so the lazy category and fuel type have to be
-     * fetched here rather than left as proxies for the template to trip over.
-     */
     @Query("""
             select v from Vehicle v
             left join fetch v.category

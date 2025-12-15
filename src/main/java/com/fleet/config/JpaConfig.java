@@ -12,7 +12,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
 public class JpaConfig {
 
-    /** Fills {@code created_by} / {@code updated_by} with the logged-in employee number. */
     @Bean
     public AuditorAware<String> auditorAware() {
         return () -> {

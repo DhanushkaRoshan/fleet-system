@@ -18,13 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * JSON API for the driver mobile app. Replaces the legacy root-level servlets
- * ({@code /Gps}, {@code /MobileLog}, {@code /ViewShedule}, {@code /ChangePassword}),
- * which took form parameters and returned ad-hoc strings.
- *
- * <p>Authenticated with HTTP Basic over the stateless chain in {@code SecurityConfig}.
- */
 @RestController
 @RequestMapping("/api/v1")
 public class MobileApiController {

@@ -4,7 +4,6 @@ import com.fleet.domain.Schedule;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Everything the dashboard renders, assembled in one service call. */
 public record DashboardView(
         long activeVehicles,
         long activeEmployees,
@@ -20,15 +19,10 @@ public record DashboardView(
         List<String> costCategoryLabels,
         List<BigDecimal> costCategoryTotals) {
 
-    /**
-     * Bar heights for the 12-month trend, as whole percentages of the tallest month.
-     * Computed here so the template can stay free of arithmetic.
-     */
     public List<Integer> monthPercents() {
         return asPercentages(monthTotals);
     }
 
-    /** Bar widths for the spend-by-category breakdown. */
     public List<Integer> categoryPercents() {
         return asPercentages(costCategoryTotals);
     }
@@ -49,7 +43,6 @@ public record DashboardView(
                 .toList();
     }
 
-    /** Month-on-month change as a percentage, or null when there is no baseline. */
     public BigDecimal spendChangePercent() {
         if (spendPreviousMonth == null || spendPreviousMonth.signum() == 0) {
             return null;

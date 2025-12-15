@@ -43,13 +43,6 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     @Query("select s from Schedule s left join fetch s.vehicles left join fetch s.drivers where s.id = :id")
     Optional<Schedule> findByIdWithAssignments(@Param("id") Long id);
 
-    /**
-     * Initialises the vehicle and driver sets for one page of results.
-     *
-     * <p>The rows are already in the persistence context, so this second query populates
-     * their collections in place. Doing it this way keeps paging in the database - adding
-     * the fetch joins to {@link #search} instead would force Hibernate to page in memory.
-     */
     @Query("""
             select distinct s from Schedule s
             left join fetch s.vehicles
@@ -58,10 +51,6 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
             """)
     List<Schedule> fetchAssignments(@Param("ids") List<Long> ids);
 
-    /**
-     * Schedules that would double-book a vehicle. Two windows overlap when each starts
-     * before the other ends; {@code excludeId} lets an edit ignore its own row.
-     */
     @Query("""
             select distinct s from Schedule s join s.vehicles v
             where s.status = com.fleet.domain.RecordStatus.ACTIVE

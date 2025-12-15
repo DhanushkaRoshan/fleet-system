@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
-/** Date range and category filter shared by the report screens and the PDF export. */
 @Data
 public class ReportFilter {
 
@@ -17,7 +16,6 @@ public class ReportFilter {
 
     private MaintenanceType type;
 
-    /** Guards against a reversed range producing a silently empty report. */
     public void normalise() {
         if (from != null && to != null && from.isAfter(to)) {
             LocalDate swap = from;

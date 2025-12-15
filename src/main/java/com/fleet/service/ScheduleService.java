@@ -40,7 +40,6 @@ public class ScheduleService {
     public Page<Schedule> search(String query, ScheduleStatus status, Pageable pageable) {
         Page<Schedule> page = schedules.search(query, status, pageable);
         if (!page.isEmpty()) {
-            // Populate each row's vehicles and drivers before the transaction closes.
             schedules.fetchAssignments(page.getContent().stream().map(Schedule::getId).toList());
         }
         return page;

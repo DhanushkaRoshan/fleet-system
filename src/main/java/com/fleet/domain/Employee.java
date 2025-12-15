@@ -12,10 +12,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import lombok.Setter;
 
-/**
- * A person in the fleet: drivers, managers and administrators alike. Doubles as the
- * application's user account - {@code employeeNumber} is the login name.
- */
 @Getter
 @Setter
 @Entity
@@ -95,12 +91,9 @@ public class Employee extends Auditable {
     @Column(nullable = false, length = 24)
     private UserRole role = UserRole.DRIVER;
 
-    /** BCrypt hash. Never holds a plaintext or MD5 value. */
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
-    // LONGVARBINARY -> LONGBLOB. Without this Hibernate 6 maps byte[] to tinyblob,
-    // which the schema validator then rejects against the LONGBLOB column.
     @Lob
     @JdbcTypeCode(SqlTypes.LONGVARBINARY)
     @Basic(fetch = FetchType.LAZY)

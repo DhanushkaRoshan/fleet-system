@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-/** Shared form for the small reference tables (categories and brands). */
 @Data
 public class LookupForm {
 

@@ -5,10 +5,6 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * Single-use password reset ticket. Only the SHA-256 hash of the token is stored, so a
- * database leak does not hand out working reset links.
- */
 @Getter
 @Setter
 @Entity

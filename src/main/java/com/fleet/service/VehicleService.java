@@ -47,7 +47,6 @@ public class VehicleService {
         return vehicles.findById(id).orElseThrow(() -> new NotFoundException("Vehicle", id));
     }
 
-    /** Same vehicle as {@link #get}, with the associations the detail page renders. */
     public Vehicle getForDetail(Long id) {
         return vehicles.findDetailById(id).orElseThrow(() -> new NotFoundException("Vehicle", id));
     }
@@ -113,7 +112,6 @@ public class VehicleService {
         activity.record("DELETE", "Vehicle", id, vehicle.getRegistrationNumber());
     }
 
-    /** Moves the odometer forward only; a lower reading is a data-entry slip, not a rollback. */
     @Transactional
     public void recordOdometer(Long vehicleId, Integer reading) {
         if (reading == null) {

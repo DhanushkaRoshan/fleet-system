@@ -7,10 +7,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/**
- * Authenticated principal. Carries the employee id and display name so views and
- * services do not have to re-query the employee on every request.
- */
 public class FleetUserDetails implements UserDetails {
 
     private final Long employeeId;

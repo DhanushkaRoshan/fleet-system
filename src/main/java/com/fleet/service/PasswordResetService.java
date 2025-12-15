@@ -18,10 +18,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Emails a single-use reset link. Replaces the legacy flow, which generated a new
- * password server-side and mailed the plaintext.
- */
 @Service
 public class PasswordResetService {
 
@@ -43,10 +39,6 @@ public class PasswordResetService {
         this.mailService = mailService;
     }
 
-    /**
-     * Always succeeds from the caller's point of view - an unknown identifier must not
-     * reveal whether an account exists.
-     */
     @Transactional
     public void requestReset(String identifier, String baseUrl) {
         tokens.deleteExpired(Instant.now());

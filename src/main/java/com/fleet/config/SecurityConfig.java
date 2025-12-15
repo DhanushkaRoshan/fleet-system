@@ -12,10 +12,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Two filter chains: a stateless HTTP Basic chain for {@code /api/**} (the mobile
- * client), and a session/form-login chain for the web UI.
- */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -30,7 +26,6 @@ public class SecurityConfig {
     public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
         http
                 .securityMatcher("/api/**")
-                // Safe to disable: this chain is stateless and never authenticates from a cookie.
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
@@ -64,15 +59,11 @@ public class SecurityConfig {
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
-                        // POST-only by default while CSRF is enabled, which is what we want -
-                        // a logout link a browser could prefetch would be a nuisance.
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
                         .deleteCookies("JSESSIONID")
                         .permitAll())
                 .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"))
-                // The H2-style frame options default is fine; keep the rest of the
-                // Spring Security header defaults (X-Content-Type-Options, HSTS, ...).
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
         return http.build();
     }

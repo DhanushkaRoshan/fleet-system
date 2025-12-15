@@ -67,7 +67,6 @@ public class FuelTypeService {
         fuelType.setStatus(form.isActive() ? RecordStatus.ACTIVE : RecordStatus.INACTIVE);
         FuelType saved = fuelTypes.save(fuelType);
 
-        // Every price move is appended to the trail so fuel reports can be re-costed.
         if (priceChanged) {
             FuelPriceHistory history = new FuelPriceHistory();
             history.setFuelType(saved);

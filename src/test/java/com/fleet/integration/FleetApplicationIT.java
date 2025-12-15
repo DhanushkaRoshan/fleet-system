@@ -29,13 +29,6 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-/**
- * End-to-end coverage against a real MySQL: Flyway applies the schema and the seed, the
- * security rules hold, and a record can be created through the web layer.
- *
- * <p>Skipped automatically when Docker is not available, so {@code mvn test} still passes
- * on a machine without it.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers(disabledWithoutDocker = true)
@@ -62,7 +55,7 @@ class FleetApplicationIT {
     // ---- schema and seed ----
 
     @Test
-    @DisplayName("Flyway builds the schema and loads the demo fleet")
+    @DisplayName("migrations build the schema and load the demo fleet")
     void migrationsRun() {
         assertThat(vehicles.countByStatus(RecordStatus.ACTIVE)).isGreaterThan(0);
         assertThat(employees.countByStatus(RecordStatus.ACTIVE)).isGreaterThan(0);

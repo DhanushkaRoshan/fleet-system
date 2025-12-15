@@ -3,16 +3,11 @@ package com.fleet.support;
 import java.util.List;
 import org.springframework.data.domain.Page;
 
-/** Helpers the list templates use to render a compact pager. */
 public final class PageSupport {
 
     private PageSupport() {
     }
 
-    /**
-     * Page numbers to show around the current one, capped at {@code window} entries so a
-     * 400-page table does not render 400 links.
-     */
     public static List<Integer> windowFor(Page<?> page, int window) {
         int total = page.getTotalPages();
         if (total <= 1) {

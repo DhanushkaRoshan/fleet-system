@@ -38,13 +38,10 @@ public class GpsController {
     public String live(Model model) {
         List<GpsTrack> positions = gpsService.livePositions();
         model.addAttribute("positions", positions);
-        // Serialised here rather than assembled in the template, so a registration number
-        // containing a quote cannot break the payload the plotter parses.
         model.addAttribute("positionsJson", toJson(positions.stream().map(GpsController::toJson).toList()));
         return "gps/live";
     }
 
-    /** Polled by the live map so markers move without a full page reload. */
     @GetMapping("/live.json")
     @ResponseBody
     public List<Map<String, Object>> livePositions() {

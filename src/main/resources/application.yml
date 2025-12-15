@@ -14,15 +14,9 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # Flyway owns the schema. Hibernate only validates that entities match it.
       ddl-auto: validate
     properties:
       hibernate:
-        # No jdbc.time_zone here on purpose. Setting it makes Hibernate shift LocalDateTime
-        # values by the JVM offset on the way to the database, so a trip booked for 06:00
-        # comes back as 11:00. Business-local times (schedule.start_at, vehicle_log.logged_at)
-        # are LocalDateTime and are stored verbatim; true instants (audit columns, GPS fixes)
-        # are Instant and are converted by the driver against the connection's UTC zone.
         format_sql: true
         default_batch_fetch_size: 32
 
@@ -65,7 +59,6 @@ fleet:
     from: ${MAIL_FROM:no-reply@fleet.local}
     enabled: ${MAIL_ENABLED:false}
   maps:
-    # Optional. Without a key the GPS pages fall back to an OpenStreetMap tile layer.
     google-api-key: ${GOOGLE_MAPS_API_KEY:}
 
 logging:
@@ -83,8 +76,5 @@ management:
       probes:
         enabled: true
   health:
-    # Mail is optional (fleet.mail.enabled=false by default). Without this the mail
-    # contributor cannot reach an SMTP server and reports the whole app DOWN, which
-    # fails the container healthcheck and any orchestrator readiness probe.
     mail:
       enabled: false

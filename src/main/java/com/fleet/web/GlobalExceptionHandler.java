@@ -12,11 +12,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Turns the two application exceptions into pages a user can act on. Business rule
- * failures bounce back to the referring page with a flash message; everything else
- * renders a plain error view.
- */
 @ControllerAdvice(basePackages = "com.fleet.web")
 public class GlobalExceptionHandler {
 

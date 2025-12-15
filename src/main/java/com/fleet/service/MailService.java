@@ -7,10 +7,6 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
-/**
- * Outbound mail. Disabled by default: with {@code fleet.mail.enabled=false} messages are
- * logged instead of sent, so a dev box needs no SMTP server.
- */
 @Service
 public class MailService {
 
@@ -37,7 +33,6 @@ public class MailService {
         try {
             mailSender.send(message);
         } catch (Exception e) {
-            // A dead SMTP server must not take a user-facing request down with it.
             log.warn("Could not send mail to {}: {}", to, e.getMessage());
         }
     }

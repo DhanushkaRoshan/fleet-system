@@ -10,10 +10,6 @@ import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
 
-/**
- * A single cost event against a vehicle: a service, a repair, an accident, a fuel
- * purchase, an insurance or licence renewal, or an accessory fitted.
- */
 @Getter
 @Setter
 @Entity
@@ -82,10 +78,6 @@ public class Maintenance extends Auditable {
     @Column(nullable = false, length = 16)
     private RecordStatus status = RecordStatus.ACTIVE;
 
-    /**
-     * Keeps {@code totalPrice} consistent with quantity/price/discount. Called on every
-     * insert and update so the column can be summed directly by report queries.
-     */
     @PrePersist
     @PreUpdate
     void recalculateTotal() {
