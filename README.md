@@ -60,58 +60,6 @@ Integration tests (`*IT`) start a real MySQL 8.4 with Testcontainers and are ski
 
 ---
 
-## How it is put together
-
-```
-web/          Thymeleaf controllers, one per area, plus @ControllerAdvice for errors
-api/          JSON endpoints for the driver mobile client (/api/v1/**)
-service/      Business rules and transactions — the only layer that writes
-repository/   Spring Data JPA interfaces; JPQL for anything non-trivial
-domain/       JPA entities and enums
-dto/          Form-backing objects and read-only view models
-report/       PDF generation (OpenPDF)
-config/       Security, JPA auditing, MVC formatters
-```
-
-**Requests flow** controller → service → repository. Controllers bind and validate a form
-object, delegate, and choose a view; they never touch a repository directly. Services own
-`@Transactional` boundaries and throw `BusinessRuleException` (recoverable, shown against a
-field) or `NotFoundException` (renders a 404).
-
-**Views.** `layout.html` is a Thymeleaf fragment taking the page title and body:
-
-```html
-<html th:replace="~{layout :: page(~{::title}, ~{::section})}">
-```
-
-Shared pieces live in `fragments/ui.html` (flash messages, pager, empty states, search box)
-and `fragments/icons.html` (a hand-drawn inline SVG icon set — no icon font, no CDN).
-
-**Styling** is Tailwind v4 compiled by the standalone CLI (`tools/build-css.sh`) into
-`static/css/app.css`, which is committed. Neither the Docker build nor `mvn package` needs
-Node. Re-run the script after changing `src/main/tailwind/app.css` or adding classes to a
-template. Design tokens and component classes (`.card`, `.btn-primary`, `.table`, `.badge-*`)
-are defined there; light and dark themes both ship, with the choice kept in `localStorage`.
-
-**Charts** are plain CSS bars sized from percentages computed in `DashboardView`, and the GPS
-pages plot positions as inline SVG (`static/js/track-map.js`). No charting or mapping library
-is loaded, so every page works offline.
-
-### Conventions worth knowing
-
-- **Soft deletes.** Nothing is removed. Records carry `status` (`ACTIVE` / `INACTIVE` /
-  `DELETED`) and queries filter on it. Natural keys — registration and employee numbers —
-  stay unique across deleted rows too, because they identify real things and are not recycled.
-- **Auditing** is automatic. `Auditable` plus Spring Data fills `created_at` / `created_by` /
-  `updated_at` / `updated_by`; `ActivityLogService` records a readable trail visible at
-  *Settings → Activity log*.
-- **`open-in-view` is off.** Lazy associations must be fetched inside the service transaction
-  with a `join fetch` or a follow-up query.
-- **The app runs in UTC**, pinned in `FleetApplication`.
-- **Money** is `BigDecimal`/`DECIMAL`, dates are `LocalDate`/`LocalDateTime`, and true
-  timestamps are `Instant`. `Maintenance.recalculateTotal()` keeps `total_price` consistent on
-  every write so report queries can sum the column directly.
-
 ### Security
 
 Two filter chains in `SecurityConfig`:
