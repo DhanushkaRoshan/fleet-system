@@ -25,7 +25,7 @@ services:
       start_period: 20s
 
   adminer:
-    image: adminer:5
+    image: adminer:6
     container_name: fleet-adminer
     restart: unless-stopped
     depends_on:
